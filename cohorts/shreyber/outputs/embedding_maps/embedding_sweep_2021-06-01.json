@@ -1,0 +1,101 @@
+[
+  {
+    "method": "PCA",
+    "components": 2,
+    "n_neighbors": null,
+    "min_dist": null,
+    "explained_variance": 0.3865101933479309,
+    "silhouette_warm_cold": 0.17173612117767334,
+    "silhouette_history": 0.14236661791801453
+  },
+  {
+    "method": "PCA",
+    "components": 3,
+    "n_neighbors": null,
+    "min_dist": null,
+    "explained_variance": 0.44431042671203613,
+    "silhouette_warm_cold": 0.1881488412618637,
+    "silhouette_history": 0.09569571912288666
+  },
+  {
+    "method": "PCA",
+    "components": 5,
+    "n_neighbors": null,
+    "min_dist": null,
+    "explained_variance": 0.5345620512962341,
+    "silhouette_warm_cold": 0.13489487767219543,
+    "silhouette_history": 0.067827969789505
+  },
+  {
+    "method": "PCA",
+    "components": 10,
+    "n_neighbors": null,
+    "min_dist": null,
+    "explained_variance": 0.6629678606987,
+    "silhouette_warm_cold": 0.11767088621854782,
+    "silhouette_history": 0.062426090240478516
+  },
+  {
+    "method": "PCA",
+    "components": 32,
+    "n_neighbors": null,
+    "min_dist": null,
+    "explained_variance": 0.8225495219230652,
+    "silhouette_warm_cold": 0.10249355435371399,
+    "silhouette_history": 0.06808383017778397
+  },
+  {
+    "method": "UMAP",
+    "components": 2,
+    "n_neighbors": 15,
+    "min_dist": 0.1,
+    "explained_variance": null,
+    "silhouette_warm_cold": 0.005750489421188831,
+    "silhouette_history": -0.2285594791173935
+  },
+  {
+    "method": "UMAP",
+    "components": 2,
+    "n_neighbors": 30,
+    "min_dist": 0.1,
+    "explained_variance": null,
+    "silhouette_warm_cold": 0.010494992136955261,
+    "silhouette_history": -0.2128629982471466
+  },
+  {
+    "method": "UMAP",
+    "components": 2,
+    "n_neighbors": 50,
+    "min_dist": 0.1,
+    "explained_variance": null,
+    "silhouette_warm_cold": 0.0454045869410038,
+    "silhouette_history": -0.1987713873386383
+  },
+  {
+    "method": "UMAP",
+    "components": 2,
+    "n_neighbors": 30,
+    "min_dist": 0.0,
+    "explained_variance": null,
+    "silhouette_warm_cold": 0.0007951390580274165,
+    "silhouette_history": -0.13662570714950562
+  },
+  {
+    "method": "UMAP",
+    "components": 2,
+    "n_neighbors": 30,
+    "min_dist": 0.5,
+    "explained_variance": null,
+    "silhouette_warm_cold": 0.003391380188986659,
+    "silhouette_history": -0.20841489732265472
+  },
+  {
+    "method": "UMAP",
+    "components": 32,
+    "n_neighbors": 30,
+    "min_dist": 0.1,
+    "explained_variance": null,
+    "silhouette_warm_cold": 0.019096504896879196,
+    "silhouette_history": -0.04152575135231018
+  }
+]

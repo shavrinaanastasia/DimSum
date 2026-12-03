@@ -1,0 +1,53 @@
+{'method': 'PCA', 'components': 2, 'n_neighbors': None, 'min_dist': None, 'explained_variance': 0.3865101933479309, 'silhouette_warm_cold': 0.17173612117767334, 'silhouette_history': 0.14236661791801453}
+{'method': 'PCA', 'components': 3, 'n_neighbors': None, 'min_dist': None, 'explained_variance': 0.44431042671203613, 'silhouette_warm_cold': 0.1881488412618637, 'silhouette_history': 0.09569571912288666}
+{'method': 'PCA', 'components': 5, 'n_neighbors': None, 'min_dist': None, 'explained_variance': 0.5345620512962341, 'silhouette_warm_cold': 0.13489487767219543, 'silhouette_history': 0.067827969789505}
+{'method': 'PCA', 'components': 10, 'n_neighbors': None, 'min_dist': None, 'explained_variance': 0.6629678606987, 'silhouette_warm_cold': 0.11767088621854782, 'silhouette_history': 0.062426090240478516}
+{'method': 'PCA', 'components': 32, 'n_neighbors': None, 'min_dist': None, 'explained_variance': 0.8225495219230652, 'silhouette_warm_cold': 0.10249355435371399, 'silhouette_history': 0.06808383017778397}
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:4160: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  self.fit(X, y, ensure_all_finite, **kwargs)
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:3099: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/spectral.py:721: UserWarning: Spectral initialisation failed! The eigenvector solver
+failed. This is likely due to too small an eigengap. Consider
+adding some noise or jitter to your data.
+
+Falling back to random initialisation!
+  warn(
+{'method': 'UMAP', 'components': 2, 'n_neighbors': 15, 'min_dist': 0.1, 'explained_variance': None, 'silhouette_warm_cold': 0.003988380543887615, 'silhouette_history': -0.19374021887779236}
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:4160: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  self.fit(X, y, ensure_all_finite, **kwargs)
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:3099: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(
+{'method': 'UMAP', 'components': 2, 'n_neighbors': 30, 'min_dist': 0.1, 'explained_variance': None, 'silhouette_warm_cold': 0.0011113195214420557, 'silhouette_history': -0.21160833537578583}
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:4160: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  self.fit(X, y, ensure_all_finite, **kwargs)
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:3099: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(
+{'method': 'UMAP', 'components': 2, 'n_neighbors': 50, 'min_dist': 0.1, 'explained_variance': None, 'silhouette_warm_cold': 0.022490696981549263, 'silhouette_history': -0.13517093658447266}
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:4160: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  self.fit(X, y, ensure_all_finite, **kwargs)
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:3099: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(
+{'method': 'UMAP', 'components': 2, 'n_neighbors': 30, 'min_dist': 0.0, 'explained_variance': None, 'silhouette_warm_cold': 0.004361101426184177, 'silhouette_history': -0.16308927536010742}
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:4160: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  self.fit(X, y, ensure_all_finite, **kwargs)
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:3099: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(
+{'method': 'UMAP', 'components': 2, 'n_neighbors': 30, 'min_dist': 0.5, 'explained_variance': None, 'silhouette_warm_cold': 0.00037164721288718283, 'silhouette_history': -0.18926240503787994}
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:4160: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  self.fit(X, y, ensure_all_finite, **kwargs)
+/Users/annashreyber/Documents/recsys/.venv-fkn311/lib/python3.11/site-packages/umap/umap_.py:3099: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(
+{'method': 'UMAP', 'components': 32, 'n_neighbors': 30, 'min_dist': 0.1, 'explained_variance': None, 'silhouette_warm_cold': 0.024583442136645317, 'silhouette_history': -0.03465642035007477}
+method  components  n_neighbors  min_dist  explained_variance  silhouette_warm_cold  silhouette_history
+   PCA           2          NaN       NaN              0.3865                0.1717              0.1424
+   PCA           3          NaN       NaN              0.4443                0.1881              0.0957
+   PCA           5          NaN       NaN              0.5346                0.1349              0.0678
+   PCA          10          NaN       NaN              0.6630                0.1177              0.0624
+   PCA          32          NaN       NaN              0.8225                0.1025              0.0681
+  UMAP           2         15.0       0.1                 NaN                0.0040             -0.1937
+  UMAP           2         30.0       0.1                 NaN                0.0011             -0.2116
+  UMAP           2         50.0       0.1                 NaN                0.0225             -0.1352
+  UMAP           2         30.0       0.0                 NaN                0.0044             -0.1631
+  UMAP           2         30.0       0.5                 NaN                0.0004             -0.1893
+  UMAP          32         30.0       0.1                 NaN                0.0246             -0.0347

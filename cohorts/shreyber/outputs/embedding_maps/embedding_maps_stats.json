@@ -1,0 +1,85 @@
+{
+  "cut_off": "2021-06-01",
+  "users_in_embedding": 25126,
+  "pca_explained_variance_2d": [
+    0.2994999885559082,
+    0.08699999749660492
+  ],
+  "pca_explained_variance_2d_total": 0.3865,
+  "umap": {
+    "metric": "cosine",
+    "n_neighbors": 30,
+    "min_dist": 0.1,
+    "seed": 42
+  },
+  "group_counts": {
+    "cold": 13155,
+    "warm": 9965,
+    "not in June universe": 2006
+  },
+  "centroids": {
+    "group_warm_cold=cold": {
+      "users": 13155,
+      "cos_to_global": 0.9984,
+      "mean_cos_within": 0.9434
+    },
+    "group_warm_cold=warm": {
+      "users": 9965,
+      "cos_to_global": 0.9976,
+      "mean_cos_within": 0.8332
+    },
+    "history=cold": {
+      "users": 13155,
+      "cos_to_global": 0.9984,
+      "mean_cos_within": 0.9479
+    },
+    "history=heavy_10+": {
+      "users": 812,
+      "cos_to_global": 0.5507,
+      "mean_cos_within": 0.3631
+    },
+    "history=medium_5-9": {
+      "users": 1418,
+      "cos_to_global": 0.9931,
+      "mean_cos_within": 0.7866
+    },
+    "history=sparse_1-4": {
+      "users": 7735,
+      "cos_to_global": 0.9981,
+      "mean_cos_within": 0.9453
+    },
+    "diversity=div_1": {
+      "users": 4341,
+      "cos_to_global": 0.9954,
+      "mean_cos_within": 0.9508
+    },
+    "diversity=div_2-3": {
+      "users": 1884,
+      "cos_to_global": 0.9961,
+      "mean_cos_within": 0.9089
+    },
+    "diversity=div_4+": {
+      "users": 1591,
+      "cos_to_global": 0.8914,
+      "mean_cos_within": 0.4388
+    },
+    "diversity=div_no_sector": {
+      "users": 2149,
+      "cos_to_global": 0.9965,
+      "mean_cos_within": 0.9577
+    },
+    "bought_in_window=bought": {
+      "users": 1759,
+      "cos_to_global": 0.9733,
+      "mean_cos_within": 0.5888
+    },
+    "bought_in_window=no purchase": {
+      "users": 21361,
+      "cos_to_global": 0.9997,
+      "mean_cos_within": 0.9194
+    }
+  },
+  "silhouette_warm_vs_cold_embedding_cosine": 0.1323,
+  "silhouette_history_embedding_cosine": 0.4376,
+  "silhouette_warm_vs_cold_umap": -0.0007
+}

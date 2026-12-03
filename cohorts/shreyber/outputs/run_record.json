@@ -1,0 +1,34 @@
+{
+  "python": "3.11.18",
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.0",
+    "lightgbm": "4.7.0",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1"
+  },
+  "tests": [
+    "2021-04-01",
+    "2021-05-01",
+    "2021-06-01",
+    "2021-07-01"
+  ],
+  "root": "/Users/annashreyber/Documents/recsys/FKN_project",
+  "data_sha256": {
+    "transactions.csv": true,
+    "asset_information.csv": true,
+    "customer_information.csv": true,
+    "close_prices.csv": true,
+    "users.txt": true
+  },
+  "replay": {
+    "sha256": "a8d73fe7497f46484c323d214516a78cc7f0e8916ec69ab1d71de4da55886ca0",
+    "ndcg_at_10": 0.07425525585064181,
+    "ndcg_at_10_nonempty": 0.5229243369763508
+  },
+  "recorded": {
+    "sha256": "95e6e0e626a0fd9817a623ba42be0344cc7ce9f924c855a64a61cc89af51e811",
+    "ndcg_at_10": 0.07336828216681289,
+    "ndcg_at_10_nonempty": 0.5166780434282597
+  }
+}
