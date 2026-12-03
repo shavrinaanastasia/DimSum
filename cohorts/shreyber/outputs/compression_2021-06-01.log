@@ -1,0 +1,72 @@
+window 2021-06-01..2021-07-31: warm 9965, warm with embedding 9965, pool 10457
+pca 128
+pca 32
+pca 8
+pca 2
+/Users/annashreyber/Documents/recsys/FKN_project/shreyber/compression_cohorts.py:87: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  random_state=SEED, n_jobs=1).fit(E)
+umap 128
+/Users/annashreyber/Documents/recsys/FKN_project/shreyber/compression_cohorts.py:87: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  random_state=SEED, n_jobs=1).fit(E)
+umap 32
+/Users/annashreyber/Documents/recsys/FKN_project/shreyber/compression_cohorts.py:87: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  random_state=SEED, n_jobs=1).fit(E)
+umap 8
+/Users/annashreyber/Documents/recsys/FKN_project/shreyber/compression_cohorts.py:87: FutureWarning: compatibility_layout was not set, so UMAP is using the legacy (0.5.x) nearest-neighbor, initialization and layout pipeline. In a future release the default will change to compatibility_layout=False, which uses recursive initialization and the Adam optimizer and produces different embeddings. Set compatibility_layout=True to keep the current behavior and silence this warning, or compatibility_layout=False (or optimizer='adam') to adopt the new behavior now.
+  random_state=SEED, n_jobs=1).fit(E)
+umap 2
+uncompressed 0.06965
+pca_128 0.06974
+pca_32 0.06786
+pca_8 0.06495
+pca_2 0.05525
+umap_128 0.06525
+umap_32 0.06514
+umap_8 0.06535
+umap_2 0.06131
+     group  users  nonempty      variant  ndcg_all  ndcg_nonempty  diff_vs_uncompressed  ci_low  ci_high
+       all   9965      1697 uncompressed    0.0696         0.4090                0.0000     NaN      NaN
+       all   9965      1697      pca_128    0.0697         0.4095                0.0001 -0.0004   0.0006
+       all   9965      1697       pca_32    0.0679         0.3985               -0.0018 -0.0026  -0.0009
+       all   9965      1697        pca_8    0.0649         0.3814               -0.0047 -0.0060  -0.0034
+       all   9965      1697        pca_2    0.0553         0.3244               -0.0144 -0.0167  -0.0121
+       all   9965      1697     umap_128    0.0652         0.3832               -0.0044 -0.0057  -0.0031
+       all   9965      1697      umap_32    0.0651         0.3825               -0.0045 -0.0058  -0.0032
+       all   9965      1697       umap_8    0.0653         0.3837               -0.0043 -0.0056  -0.0030
+       all   9965      1697       umap_2    0.0613         0.3600               -0.0083 -0.0100  -0.0067
+sparse_1-4   7735       668 uncompressed    0.0467         0.5407                0.0000     NaN      NaN
+sparse_1-4   7735       668      pca_128    0.0471         0.5459                0.0005 -0.0000   0.0009
+sparse_1-4   7735       668       pca_32    0.0451         0.5220               -0.0016 -0.0025  -0.0008
+sparse_1-4   7735       668        pca_8    0.0430         0.4978               -0.0037 -0.0049  -0.0025
+sparse_1-4   7735       668        pca_2    0.0335         0.3878               -0.0132 -0.0156  -0.0108
+sparse_1-4   7735       668     umap_128    0.0437         0.5055               -0.0030 -0.0042  -0.0018
+sparse_1-4   7735       668      umap_32    0.0440         0.5099               -0.0027 -0.0039  -0.0015
+sparse_1-4   7735       668       umap_8    0.0445         0.5148               -0.0022 -0.0034  -0.0011
+sparse_1-4   7735       668       umap_2    0.0398         0.4607               -0.0069 -0.0086  -0.0053
+medium_5-9   1418       494 uncompressed    0.1381         0.3964                0.0000     NaN      NaN
+medium_5-9   1418       494      pca_128    0.1372         0.3938               -0.0009 -0.0030   0.0012
+medium_5-9   1418       494       pca_32    0.1349         0.3872               -0.0032 -0.0062  -0.0002
+medium_5-9   1418       494        pca_8    0.1266         0.3635               -0.0115 -0.0168  -0.0064
+medium_5-9   1418       494        pca_2    0.1085         0.3113               -0.0296 -0.0375  -0.0219
+medium_5-9   1418       494     umap_128    0.1264         0.3628               -0.0117 -0.0160  -0.0076
+medium_5-9   1418       494      umap_32    0.1265         0.3631               -0.0116 -0.0162  -0.0073
+medium_5-9   1418       494       umap_8    0.1285         0.3689               -0.0096 -0.0143  -0.0051
+medium_5-9   1418       494       umap_2    0.1273         0.3654               -0.0108 -0.0158  -0.0059
+ heavy_10+    812       535 uncompressed    0.1688         0.2562                0.0000     NaN      NaN
+ heavy_10+    812       535      pca_128    0.1673         0.2539               -0.0015 -0.0045   0.0013
+ heavy_10+    812       535       pca_32    0.1679         0.2548               -0.0009 -0.0047   0.0029
+ heavy_10+    812       535        pca_8    0.1664         0.2525               -0.0024 -0.0073   0.0025
+ heavy_10+    812       535        pca_2    0.1697         0.2575                0.0009 -0.0058   0.0076
+ heavy_10+    812       535     umap_128    0.1642         0.2492               -0.0046 -0.0120   0.0027
+ heavy_10+    812       535      umap_32    0.1590         0.2414               -0.0097 -0.0171  -0.0026
+ heavy_10+    812       535       umap_8    0.1541         0.2338               -0.0147 -0.0226  -0.0072
+ heavy_10+    812       535       umap_2    0.1511         0.2293               -0.0177 -0.0265  -0.0090
+ variant  sparse_minus_uncompressed  heavy_minus_uncompressed  sparse_minus_heavy  ci_low  ci_high
+ pca_128                     0.0005                   -0.0015              0.0020 -0.0010   0.0049
+  pca_32                    -0.0016                   -0.0009             -0.0007 -0.0047   0.0031
+   pca_8                    -0.0037                   -0.0024             -0.0013 -0.0064   0.0039
+   pca_2                    -0.0132                    0.0009             -0.0141 -0.0215  -0.0069
+umap_128                    -0.0030                   -0.0046              0.0016 -0.0058   0.0094
+ umap_32                    -0.0027                   -0.0097              0.0071  0.0001   0.0145
+  umap_8                    -0.0022                   -0.0147              0.0125  0.0048   0.0203
+  umap_2                    -0.0069                   -0.0177              0.0108  0.0017   0.0199

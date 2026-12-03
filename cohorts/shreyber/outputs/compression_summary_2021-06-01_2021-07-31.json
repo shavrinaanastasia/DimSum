@@ -1,0 +1,480 @@
+{
+  "window": [
+    "2021-06-01",
+    "2021-07-31"
+  ],
+  "warm_users": 9965,
+  "targets": 9965,
+  "pool": 10457,
+  "neighbours": 50,
+  "seed": 42,
+  "umap": {
+    "n_neighbors": 30,
+    "min_dist": 0.1,
+    "metric": "cosine"
+  },
+  "table": [
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "uncompressed",
+      "ndcg_all": 0.06965,
+      "ndcg_nonempty": 0.40898,
+      "diff_vs_uncompressed": 0.0,
+      "ci_low": NaN,
+      "ci_high": NaN
+    },
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "pca_128",
+      "ndcg_all": 0.06974,
+      "ndcg_nonempty": 0.40955,
+      "diff_vs_uncompressed": 0.0001,
+      "ci_low": -0.00043,
+      "ci_high": 0.00061
+    },
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "pca_32",
+      "ndcg_all": 0.06786,
+      "ndcg_nonempty": 0.3985,
+      "diff_vs_uncompressed": -0.00178,
+      "ci_low": -0.00263,
+      "ci_high": -0.00094
+    },
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "pca_8",
+      "ndcg_all": 0.06495,
+      "ndcg_nonempty": 0.38138,
+      "diff_vs_uncompressed": -0.0047,
+      "ci_low": -0.00596,
+      "ci_high": -0.00341
+    },
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "pca_2",
+      "ndcg_all": 0.05525,
+      "ndcg_nonempty": 0.32444,
+      "diff_vs_uncompressed": -0.0144,
+      "ci_low": -0.01669,
+      "ci_high": -0.01212
+    },
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "umap_128",
+      "ndcg_all": 0.06525,
+      "ndcg_nonempty": 0.38315,
+      "diff_vs_uncompressed": -0.0044,
+      "ci_low": -0.00569,
+      "ci_high": -0.00312
+    },
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "umap_32",
+      "ndcg_all": 0.06514,
+      "ndcg_nonempty": 0.38252,
+      "diff_vs_uncompressed": -0.00451,
+      "ci_low": -0.0058,
+      "ci_high": -0.00324
+    },
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "umap_8",
+      "ndcg_all": 0.06535,
+      "ndcg_nonempty": 0.38374,
+      "diff_vs_uncompressed": -0.0043,
+      "ci_low": -0.00557,
+      "ci_high": -0.00305
+    },
+    {
+      "group": "all",
+      "users": 9965,
+      "nonempty": 1697,
+      "variant": "umap_2",
+      "ndcg_all": 0.06131,
+      "ndcg_nonempty": 0.36002,
+      "diff_vs_uncompressed": -0.00834,
+      "ci_low": -0.01004,
+      "ci_high": -0.00672
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "uncompressed",
+      "ndcg_all": 0.04669,
+      "ndcg_nonempty": 0.54068,
+      "diff_vs_uncompressed": 0.0,
+      "ci_low": NaN,
+      "ci_high": NaN
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "pca_128",
+      "ndcg_all": 0.04714,
+      "ndcg_nonempty": 0.5459,
+      "diff_vs_uncompressed": 0.00045,
+      "ci_low": -1e-05,
+      "ci_high": 0.00093
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "pca_32",
+      "ndcg_all": 0.04508,
+      "ndcg_nonempty": 0.52196,
+      "diff_vs_uncompressed": -0.00162,
+      "ci_low": -0.00247,
+      "ci_high": -0.0008
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "pca_8",
+      "ndcg_all": 0.04299,
+      "ndcg_nonempty": 0.49783,
+      "diff_vs_uncompressed": -0.0037,
+      "ci_low": -0.00493,
+      "ci_high": -0.00252
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "pca_2",
+      "ndcg_all": 0.03349,
+      "ndcg_nonempty": 0.38775,
+      "diff_vs_uncompressed": -0.01321,
+      "ci_low": -0.01565,
+      "ci_high": -0.01075
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "umap_128",
+      "ndcg_all": 0.04366,
+      "ndcg_nonempty": 0.50553,
+      "diff_vs_uncompressed": -0.00304,
+      "ci_low": -0.00424,
+      "ci_high": -0.00185
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "umap_32",
+      "ndcg_all": 0.04404,
+      "ndcg_nonempty": 0.50995,
+      "diff_vs_uncompressed": -0.00265,
+      "ci_low": -0.00387,
+      "ci_high": -0.00146
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "umap_8",
+      "ndcg_all": 0.04446,
+      "ndcg_nonempty": 0.5148,
+      "diff_vs_uncompressed": -0.00224,
+      "ci_low": -0.00337,
+      "ci_high": -0.00112
+    },
+    {
+      "group": "sparse_1-4",
+      "users": 7735,
+      "nonempty": 668,
+      "variant": "umap_2",
+      "ndcg_all": 0.03979,
+      "ndcg_nonempty": 0.46075,
+      "diff_vs_uncompressed": -0.0069,
+      "ci_low": -0.00859,
+      "ci_high": -0.00527
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "uncompressed",
+      "ndcg_all": 0.13808,
+      "ndcg_nonempty": 0.39636,
+      "diff_vs_uncompressed": 0.0,
+      "ci_low": NaN,
+      "ci_high": NaN
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "pca_128",
+      "ndcg_all": 0.13718,
+      "ndcg_nonempty": 0.39377,
+      "diff_vs_uncompressed": -0.0009,
+      "ci_low": -0.00298,
+      "ci_high": 0.00118
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "pca_32",
+      "ndcg_all": 0.13488,
+      "ndcg_nonempty": 0.38717,
+      "diff_vs_uncompressed": -0.0032,
+      "ci_low": -0.00623,
+      "ci_high": -0.00019
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "pca_8",
+      "ndcg_all": 0.12663,
+      "ndcg_nonempty": 0.36348,
+      "diff_vs_uncompressed": -0.01145,
+      "ci_low": -0.01683,
+      "ci_high": -0.00638
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "pca_2",
+      "ndcg_all": 0.10846,
+      "ndcg_nonempty": 0.31132,
+      "diff_vs_uncompressed": -0.02963,
+      "ci_low": -0.03751,
+      "ci_high": -0.02188
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "umap_128",
+      "ndcg_all": 0.12638,
+      "ndcg_nonempty": 0.36277,
+      "diff_vs_uncompressed": -0.0117,
+      "ci_low": -0.016,
+      "ci_high": -0.00758
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "umap_32",
+      "ndcg_all": 0.12648,
+      "ndcg_nonempty": 0.36306,
+      "diff_vs_uncompressed": -0.0116,
+      "ci_low": -0.01625,
+      "ci_high": -0.00726
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "umap_8",
+      "ndcg_all": 0.12851,
+      "ndcg_nonempty": 0.36888,
+      "diff_vs_uncompressed": -0.00957,
+      "ci_low": -0.0143,
+      "ci_high": -0.00506
+    },
+    {
+      "group": "medium_5-9",
+      "users": 1418,
+      "nonempty": 494,
+      "variant": "umap_2",
+      "ndcg_all": 0.12729,
+      "ndcg_nonempty": 0.36537,
+      "diff_vs_uncompressed": -0.01079,
+      "ci_low": -0.0158,
+      "ci_high": -0.00587
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "uncompressed",
+      "ndcg_all": 0.16879,
+      "ndcg_nonempty": 0.25618,
+      "diff_vs_uncompressed": 0.0,
+      "ci_low": NaN,
+      "ci_high": NaN
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "pca_128",
+      "ndcg_all": 0.16727,
+      "ndcg_nonempty": 0.25387,
+      "diff_vs_uncompressed": -0.00152,
+      "ci_low": -0.00449,
+      "ci_high": 0.00134
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "pca_32",
+      "ndcg_all": 0.16789,
+      "ndcg_nonempty": 0.25482,
+      "diff_vs_uncompressed": -0.00089,
+      "ci_low": -0.00468,
+      "ci_high": 0.00291
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "pca_8",
+      "ndcg_all": 0.16637,
+      "ndcg_nonempty": 0.2525,
+      "diff_vs_uncompressed": -0.00242,
+      "ci_low": -0.00726,
+      "ci_high": 0.00253
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "pca_2",
+      "ndcg_all": 0.16966,
+      "ndcg_nonempty": 0.25751,
+      "diff_vs_uncompressed": 0.00088,
+      "ci_low": -0.00583,
+      "ci_high": 0.00761
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "umap_128",
+      "ndcg_all": 0.16417,
+      "ndcg_nonempty": 0.24918,
+      "diff_vs_uncompressed": -0.00461,
+      "ci_low": -0.01197,
+      "ci_high": 0.0027
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "umap_32",
+      "ndcg_all": 0.15904,
+      "ndcg_nonempty": 0.24138,
+      "diff_vs_uncompressed": -0.00975,
+      "ci_low": -0.01714,
+      "ci_high": -0.00265
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "umap_8",
+      "ndcg_all": 0.15406,
+      "ndcg_nonempty": 0.23382,
+      "diff_vs_uncompressed": -0.01473,
+      "ci_low": -0.0226,
+      "ci_high": -0.00725
+    },
+    {
+      "group": "heavy_10+",
+      "users": 812,
+      "nonempty": 535,
+      "variant": "umap_2",
+      "ndcg_all": 0.15109,
+      "ndcg_nonempty": 0.22932,
+      "diff_vs_uncompressed": -0.0177,
+      "ci_low": -0.0265,
+      "ci_high": -0.00897
+    }
+  ],
+  "interaction": [
+    {
+      "variant": "pca_128",
+      "sparse_minus_uncompressed": 0.00045,
+      "heavy_minus_uncompressed": -0.00152,
+      "sparse_minus_heavy": 0.00197,
+      "ci_low": -0.00096,
+      "ci_high": 0.00495
+    },
+    {
+      "variant": "pca_32",
+      "sparse_minus_uncompressed": -0.00162,
+      "heavy_minus_uncompressed": -0.00089,
+      "sparse_minus_heavy": -0.00072,
+      "ci_low": -0.00467,
+      "ci_high": 0.00313
+    },
+    {
+      "variant": "pca_8",
+      "sparse_minus_uncompressed": -0.0037,
+      "heavy_minus_uncompressed": -0.00242,
+      "sparse_minus_heavy": -0.00128,
+      "ci_low": -0.00639,
+      "ci_high": 0.00388
+    },
+    {
+      "variant": "pca_2",
+      "sparse_minus_uncompressed": -0.01321,
+      "heavy_minus_uncompressed": 0.00088,
+      "sparse_minus_heavy": -0.01408,
+      "ci_low": -0.02149,
+      "ci_high": -0.00693
+    },
+    {
+      "variant": "umap_128",
+      "sparse_minus_uncompressed": -0.00304,
+      "heavy_minus_uncompressed": -0.00461,
+      "sparse_minus_heavy": 0.00158,
+      "ci_low": -0.00583,
+      "ci_high": 0.00943
+    },
+    {
+      "variant": "umap_32",
+      "sparse_minus_uncompressed": -0.00265,
+      "heavy_minus_uncompressed": -0.00975,
+      "sparse_minus_heavy": 0.0071,
+      "ci_low": 0.0001,
+      "ci_high": 0.01448
+    },
+    {
+      "variant": "umap_8",
+      "sparse_minus_uncompressed": -0.00224,
+      "heavy_minus_uncompressed": -0.01473,
+      "sparse_minus_heavy": 0.01249,
+      "ci_low": 0.00483,
+      "ci_high": 0.02034
+    },
+    {
+      "variant": "umap_2",
+      "sparse_minus_uncompressed": -0.0069,
+      "heavy_minus_uncompressed": -0.0177,
+      "sparse_minus_heavy": 0.01079,
+      "ci_low": 0.00172,
+      "ci_high": 0.01991
+    }
+  ]
+}

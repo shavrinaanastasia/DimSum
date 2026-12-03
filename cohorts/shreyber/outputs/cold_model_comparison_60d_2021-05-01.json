@@ -1,0 +1,52 @@
+{
+  "test": "2021-05-01",
+  "train_cutoffs": [
+    "2020-12-01",
+    "2021-01-01",
+    "2021-02-01",
+    "2021-03-01"
+  ],
+  "train_positives": [
+    190,
+    126,
+    168,
+    207
+  ],
+  "features": [
+    "pop7",
+    "pop14",
+    "pop30",
+    "pop90",
+    "pop180",
+    "pop_all",
+    "trend",
+    "ret30",
+    "ret90",
+    "ret365",
+    "vol90",
+    "item_age",
+    "i_rebuy30",
+    "i_multi_share",
+    "i_risk",
+    "u_risk",
+    "u_cap",
+    "u_type",
+    "u_risk_pred",
+    "risk_gap",
+    "pop_seg",
+    "code_assetCategory",
+    "code_assetSubCategory",
+    "code_sector",
+    "a_tfidf_max",
+    "a_llm_max"
+  ],
+  "users": 13151,
+  "nonempty": 68,
+  "comparison": {
+    "cold_model - popularity": [
+      0.0578,
+      -0.0137,
+      0.1287
+    ]
+  }
+}
