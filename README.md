@@ -1,6 +1,4 @@
-# DimSum — How Much Investor Representation Is Enough?
-
-**Dimensionality Reduction for LLM-Based Financial Recommendation**
+# DimSum · Financial asset recommendation on FAR-Trans
 
 Team project for the LLM4Rec course (HSE University, 2026), built on the public [FAR-Trans](https://researchdata.gla.ac.uk/1658/) dataset ([paper](https://arxiv.org/abs/2407.08692)).
 
@@ -8,7 +6,9 @@ Team project for the LLM4Rec course (HSE University, 2026), built on the public 
 
 The frozen team method scored **0.0733682821668129** in all-user nDCG@10 across the 500 official investors. The experiment code, checkpoints, and exact prediction file are in [the final submission](final_project/fkn/README.md). [Anna's cohort and cold-start analysis](cohorts/README.md) and [the fine-tuning results](final_project/fkn_lora_dev.json) report separate experiments.
 
-## Team
+The final paper asks whether frozen Qwen improves on character TF-IDF when both encode the same asset descriptions for a purchase-history reranker. The matched June difference was −0.000114 and its 95% interval included zero. The [paper](final_project/fkn/DimSum_FKN_paper.pdf) and [independent audit](final_project/fkn/AUDIT.md) explain the comparison, the official score, and the limitations of historical data reuse.
+
+## Team and original investor-compression questions
 
 | Member | Individual research question |
 |---|---|

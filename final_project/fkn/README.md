@@ -15,9 +15,18 @@ python final_project/fkn_run.py predict
 python final_project/local/release/FAR_Trans_FKN_Final/fkn_final_evaluate.py --data-dir data/FAR-Trans --predictions final_project/local/fkn/replay_predictions.csv
 ```
 
-The frozen CSV submitted for the team is `final_project/fkn/predictions.csv`. The replay writes a separate file so that comparison is possible. `evaluated.json` records the official evaluator's unrounded metrics and prediction SHA-256. All users receive their ten highest-ranked distinct eligible candidates, with ties resolved in stable ascending asset-index order. The minimum candidate count and invalid/fallback counts are in `runtime.json`. The selected method does not call a generative model per user.
+The frozen team file is `final_project/fkn/predictions.csv`. Generation verifies the release protocol itself, roster and raw files. Both replay and refit write to `final_project/local/fkn/replay_predictions.csv` and check its bytes against `evaluated.json`. A valid ranking with a different checksum produces a nonzero exit and leaves the generated rows and timing available for diagnosis. The release CSV uses CRLF line endings. All users receive their ten highest-ranked distinct eligible candidates, with final scoring ties resolved in stable ascending asset-index order. The minimum candidate count and invalid/fallback counts are in `runtime.json`.
+
+The [independent audit](AUDIT.md) covers the score, research comparison, historical exposure and platform-specific replay evidence. To regenerate the four classical comparisons and independently verify the full paper table, run these from the repository root with the default input locations:
+
+```powershell
+python final_project/local/release/FAR_Trans_FKN_Final/far_trans_starter/starter.py run --data-dir data/FAR-Trans --output-dir final_project/local/fkn_classical --users-file final_project/local/release/FAR_Trans_FKN_Final/users.txt --cutoff 2021-09-01 --horizon-days 60 --cohort warm --candidate-count 50
+python final_project/fkn_verify.py
+```
 
 ## Training and selection
+
+Use a separate checkout for exploratory training: `dev` and `lock` regenerate the historical development record. For the frozen team submission use the `predict` command above.
 
 ```powershell
 python final_project/fkn_run.py dev
@@ -54,5 +63,9 @@ The June ensemble won pre-final selection. Official generation used the three fi
 The evaluator accepted 5,000 predictions and returned unrounded all-user nDCG@10 0.0733682821668129 and nonempty nDCG@10 0.5166780434282598. Prediction SHA-256 is `95e6e0e626a0fd9817a623ba42be0344cc7ce9f924c855a64a61cc89af51e811`. All 58 starter tests and 26 supplied LLM-baseline unit tests passed. The LLM tests use injected generators. The actual team Encoder is the cached Qwen3.5 model described above.
 
 Run `python final_project/fkn_ablation.py` to refit the original three-seed architecture twice for the matched Qwen / lexical comparison. It reconstructs 30-day labels from pre-cutoff transactions for each historical user and the unchanged candidates. Run `python final_project/fkn_diagnostics.py` for the June failure case and repeat / discovery analysis. Both use the default input locations. The June development checkpoint replay, classical metrics and released LLM references are independent of the official team score. See the files `matched_control.json`, `diagnostics.json`, `development.json`, `comparisons.json`, and `evaluated.json`.
+
+The final historical fit and ablation use `final_project/fkn/checkpoints/asset_emb.pkl`. Missing or nonfinite Qwen features stop these runs. After preparing the LoRA activations, `--confirm` loads the published 24-step adapter by default. To check a new fit, pass `--confirm --adapter final_project/local/fkn_lora/adapter_24.npz`. The confirmation records its actual adapter digest and step count under `final_project/local/fkn_lora/`.
+
+Run `python final_project/fkn_ablation.py --check-windows` to compare each historical candidate count and ordered user/ISIN digest with `matched_windows.json` before training. The digest covers the tab-separated user ID and ISIN followed by LF for each row, ordered by investor with the original candidate order preserved. Anna's recorded May 2021 frame already differs before fitting: the full 60-day frame has 201,082 rows in her build and 198,537 here. The matched 30-day subset uses fewer rows. This locates an upstream difference while leaving its numerical cause open.
 
 The matched 30-day refit used 1,622,685 historical candidate rows. Historical frame preparation took 132.8 seconds in this partially cached run. The three Qwen fits plus development scoring took 269.5 seconds; the three TF-IDF fits plus development scoring took 260.7 seconds. These are separate from official recommendation generation. The refit with four training threads and reused historical feature frames scored 0.091469 on June, versus 0.091345 for the previously fitted checkpoint. The cause of the small refit difference was not isolated. The official submission uses the saved checkpoint. The matched Qwen-minus-TF-IDF estimate was -0.000114 with a paired 95% interval of [-0.000594, +0.000349]. The evidence supports a strong complete pipeline and leaves the marginal encoder gain unresolved.

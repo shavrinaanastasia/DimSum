@@ -5,8 +5,10 @@ update to the last text decoder's MLP down_proj. Two fresh seed-42 fits differ
 only in duration (12 / 24 steps). June uses the existing fixed LightGBM ranker.
 """
 import argparse
+import hashlib
 import json
 import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -23,6 +25,11 @@ TRAIN_DATES = ("2020-10-01", "2020-12-01", "2021-02-01", "2021-04-01")
 DEV, END = "2021-06-01", "2021-07-31"
 RANK, ALPHA, LR, BATCH, NEGATIVES = 8, 8, .001, 96, 8
 SEED = 42
+TARGET = "language_model.layers.23.mlp.down_proj"
+PUBLISHED_STEPS = {
+    "efc75185c08f12562171ddb1af70ea0d1e048700345a78c3656a3aaf23ee876f": 12,
+    "f21cf9290ada753d0789ab9a5dc4d8213ce166995d34e1731690bdcd7ad4b60d": 24,
+}
 
 
 class FinalProjectionLoRA(nn.Module):
@@ -115,7 +122,7 @@ def fit(cache, histories, contrasts, steps):
             raise RuntimeError("Adapter failed to train")
         np.savez(LOCAL / f"adapter_{steps}.npz", A=model.A.detach().numpy(),
                  B=model.B.detach().numpy(), alpha=ALPHA, revision=REVISION,
-                 target="language_model.layers.23.mlp.down_proj")
+                 target=TARGET, steps=steps)
     return model().detach().numpy(), losses
 
 
@@ -163,20 +170,30 @@ def compare(values, reference):
                 better=int((delta > 1e-12).sum()), worse=int((delta < -1e-12).sum()))
 
 
-def confirm(cache, data, reserved, text_index):
+def load_adapter(path):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    with np.load(path, allow_pickle=False) as adapter:
+        steps = int(adapter["steps"]) if "steps" in adapter else PUBLISHED_STEPS.get(digest)
+        if (steps not in (12, 24) or str(adapter["target"]) != TARGET
+                or str(adapter["revision"]) != REVISION or float(adapter["alpha"]) != ALPHA):
+            raise ValueError(f"Unrecognised adapter target, revision, scale or step count: {path}")
+        return torch.from_numpy(adapter["A"]), torch.from_numpy(adapter["B"]), steps, digest
+
+
+def confirm(cache, data, reserved, text_index, adapter_path):
+    weight_a, weight_b, steps, digest = load_adapter(adapter_path)
     date, end = "2021-08-01", "2021-09-01"
     split, frame, roster, signals, ids = snapshot(data, date, end, reserved, text_index)
     original, metrics = evaluate(frame, split, roster, signals)
     model = FinalProjectionLoRA(cache)
     result = dict(cutoff=date, end_exclusive=end, users=len(roster), active=metrics["active"],
-                  incumbent=metrics, steps=24, train_cutoffs=TRAIN_DATES, variants={})
+                  incumbent=metrics, steps=steps, adapter_sha256=digest, model_revision=REVISION,
+                  target=TARGET, train_cutoffs=TRAIN_DATES, variants={})
     for mode in ("frozen", "tuned"):
         if mode == "tuned":
-            with np.load(LOCAL / "adapter_24.npz") as adapter, torch.no_grad():
-                if str(adapter["revision"]) != REVISION or float(adapter["alpha"]) != ALPHA:
-                    raise ValueError("Unexpected adapter")
-                model.A.copy_(torch.from_numpy(adapter["A"]))
-                model.B.copy_(torch.from_numpy(adapter["B"]))
+            with torch.no_grad():
+                model.A.copy_(weight_a)
+                model.B.copy_(weight_b)
         with torch.no_grad():
             vectors = model().numpy()
         f.r.add_asset_sim(frame, signals, vectors[ids], "a_llm")
@@ -186,7 +203,7 @@ def confirm(cache, data, reserved, text_index):
         row.update(versus_frozen=compare(values, frozen), versus_incumbent=compare(values, original))
         result["variants"][mode] = row
         print(mode, row, flush=True)
-    dest = f.ROOT / "final_project/fkn_lora_august.json"
+    dest = LOCAL / f"august_{steps}_{digest}.json"
     tmp = dest.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, indent=2))
     tmp.replace(dest)
@@ -195,6 +212,8 @@ def confirm(cache, data, reserved, text_index):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--confirm", action="store_true", help="Replay the saved 24-step adapter in August")
+    parser.add_argument("--adapter", type=Path, default=f.OUT / "adapters/adapter_24.npz",
+                        help="Adapter for --confirm (default: published 24-step checkpoint)")
     args = parser.parse_args()
     torch.set_num_threads(4)
     with np.load(LOCAL / "activations.npz") as file:
@@ -207,7 +226,7 @@ def main():
     data = f.as_of(f.r.load_raw(f.DATA), f.FINAL if args.confirm else END, "starter")
     f.r.CACHE = f.OUT / "checkpoints"
     if args.confirm:
-        confirm(cache, data, reserved, text_index)
+        confirm(cache, data, reserved, text_index, args.adapter)
         return
     histories, contrasts, counts = training_examples(data, reserved, text_index)
     split, frame, roster, signals, ids = snapshot(data, DEV, END, reserved, text_index)

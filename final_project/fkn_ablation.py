@@ -1,4 +1,6 @@
 """Reproduce the selected three-seed June fit and its matched developmental text ablation."""
+import argparse
+import hashlib
 import json
 import time
 import lightgbm as lgb
@@ -9,20 +11,37 @@ import fkn_run as f
 from data import ndcg10
 
 
-def main():
+def candidate_digest(df):
+    pairs = df.sort_values("user", kind="stable")[["user", "asset_id"]]
+    h = hashlib.sha256()
+    for user, asset in pairs.itertuples(index=False, name=None):
+        h.update(f"{user}\t{asset}\n".encode("utf-8"))
+    return h.hexdigest()
+
+
+def main(check_windows=False):
     t0=time.perf_counter()
     _,reserved=f.read_protocol()
     d=f.as_of(f.r.load_raw(f.DATA),f.FINAL,"starter")
     parts=[]
     cols=None
+    expected = json.loads((f.OUT/"matched_windows.json").read_text())
     for c,end in f.r.windows("2021-06-01",12):
         df=f.frame(d,c)
         sp=f.r.make_split(d,c,end)
         df=df[df.user.isin(sp.warm)].copy().sort_values("user",kind="stable")
+        observed = {"end": end, "rows": len(df), "candidate_sha256": candidate_digest(df)}
+        if observed != expected[c]:
+            raise ValueError(f"Historical candidates differ at {c}. Expected {expected[c]}, observed {observed}")
+        if check_windows:
+            print(c, observed, flush=True)
+            continue
         df["label"]=[int(i in sp.truth[u]) for u,i in zip(df.user,df.item)]
         if cols is None:
             cols=f.r.feats_for(f.r.CONFIGS["rebuy_assetllm"],[c for c in df if c not in ("asset_id","nrel")])
         parts.append(df[cols+f.r.ASSET_TFIDF+["label","user"]])
+    if check_windows:
+        return
     train=pd.concat(parts,ignore_index=True).sort_values("user",kind="stable")
     del parts
     prep=time.perf_counter()-t0
@@ -58,4 +77,6 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-windows", action="store_true", help="Check all historical candidate fingerprints without fitting")
+    main(parser.parse_args().check_windows)

@@ -5,11 +5,17 @@ import sys
 from pathlib import Path
 
 import lightgbm as lgb
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hw3"))
 import rerank3 as r
 from history import approved_profiles, as_of
+
+
+def check_asset_features(frame):
+    if not np.isfinite(frame[r.ASSET_LLM].to_numpy()).all():
+        raise ValueError("Incomplete Qwen features. Check final_project/fkn/checkpoints/asset_emb.pkl.")
 
 
 def fit(args):
@@ -20,6 +26,8 @@ def fit(args):
     data = r.load_raw(r.ROOT / "data/FAR-Trans")
     data = as_of(data, cutoff, args.history)
     config = "main" if args.history == "legacy" else "rebuy_assetllm"
+    if args.history == "starter":
+        r.CACHE = r.ROOT / "final_project/fkn/checkpoints"
     frames = []
     groups = []
     windows = r.windows(cutoff, len(manifest["windows"])) if args.cutoff else manifest["windows"]
@@ -31,6 +39,7 @@ def fit(args):
         else:
             monthly = dict(data, customers=approved_profiles(data["customers"], start))
             _, _, frame = r.build_frame(monthly, start, end, lambda sp, sg: sp.warm)
+            check_asset_features(frame)
         frame = frame.sort_values("user", kind="stable")
         frames.append(frame)
         groups.extend(frame.groupby("user", sort=False).size())

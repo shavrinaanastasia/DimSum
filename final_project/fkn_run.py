@@ -9,7 +9,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from fit import r
+from fit import r, check_asset_features
 from history import as_of, approved_profiles
 from data import ndcg10
 from check_rankings import validate
@@ -17,6 +17,7 @@ from check_rankings import validate
 ROOT = r.ROOT
 DATA = ROOT / "data/FAR-Trans"
 OUT = ROOT / "final_project/fkn"
+r.CACHE = OUT / "checkpoints"
 LOCAL = ROOT / "final_project/local/fkn"
 RELEASE = ROOT / "final_project/local/release/FAR_Trans_FKN_Final"
 FINAL = "2021-09-01"
@@ -26,7 +27,11 @@ ROUNDS = 250
 
 
 def read_protocol():
-    p = json.loads((RELEASE/"protocol.json").read_text())
+    protocol_file = RELEASE / "protocol.json"
+    frozen = json.loads((OUT / "evaluated.json").read_text(encoding="utf-8-sig"))
+    if hashlib.sha256(protocol_file.read_bytes()).hexdigest() != frozen["protocol_sha256"]:
+        raise ValueError("The protocol differs from the frozen FKN release")
+    p = json.loads(protocol_file.read_text())
     roster = RELEASE/"users.txt"
     for path, digest in [(DATA/k,v) for k,v in p["source_sha256"].items()] + [(roster,p["users_sha256"])]:
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
@@ -39,16 +44,18 @@ def read_protocol():
 
 def frame(data, date, official=None):
     end = date if official is not None else str((pd.Timestamp(date)+pd.Timedelta(days=60)).date())
-    assert end <= FINAL
+    if end > FINAL:
+        raise ValueError(f"Window ending {end} crosses the final cutoff")
     # Reuse deterministic monthly training features across the two fits.
     cache = LOCAL/f"train_{date}.pkl"
     if official is None and cache.exists():
-        return pd.read_pickle(cache)
+        df = pd.read_pickle(cache)
+        check_asset_features(df)
+        return df
     monthly = dict(data, customers=approved_profiles(data["customers"], date))
     split, sg, df = r.build_frame(monthly, date, end,
         lambda sp, sg: sp.warm if official is None else official)
-    if not np.isfinite(df[r.ASSET_LLM].values).all():
-        raise ValueError("Incomplete as-of asset embeddings")
+    check_asset_features(df)
     if official is not None:
         return df, split
     df["nrel"] = df.user.map({u:len(v) for u,v in split.truth.items()})
@@ -56,6 +63,7 @@ def frame(data, date, official=None):
 
     # Empty-truth users contribute zero; keep their count in evaluation separately.
     tmp = cache.with_suffix(".tmp.pkl")
+    cache.parent.mkdir(parents=True, exist_ok=True)
     df.to_pickle(tmp)
     tmp.replace(cache)
     print("Built",date,len(df),flush=True)
@@ -211,9 +219,9 @@ def final(data,p,users,train=True,load_seconds=0):
     top["method"]="DimSum"
     csv=top.rename(columns={"user":"user_id"})[["method","user_id","rank","ISIN"]].sort_values(["user_id","rank"])
     tmp=LOCAL/"candidate_final.csv"
-    csv.to_csv(tmp,index=False)
+    csv.to_csv(tmp,index=False,lineterminator="\r\n")
     validate(tmp,dict(users=users,eligible_assets=sp.items,k=10),"DimSum")
-    destination = OUT/"predictions.csv" if train else LOCAL/"replay_predictions.csv"
+    destination = LOCAL/"replay_predictions.csv"
     tmp.replace(destination)
     result=dict(new_training_seconds=train_seconds if train and not cfg["use_incumbent"] else 0.0,
                 reused_fitted_ensemble=bool(cfg["use_incumbent"] or not train),
@@ -221,7 +229,11 @@ def final(data,p,users,train=True,load_seconds=0):
                 data_load_seconds=load_seconds,feature_and_scoring_seconds=time.perf_counter()-t,
                 candidates_min=int(df.groupby("user").size().min()),fallbacks=0,invalid=0,
                 official_file_sha256=hashlib.sha256(destination.read_bytes()).hexdigest())
-    ((OUT/"runtime.json") if train else (LOCAL/"replay_runtime.json")).write_text(json.dumps(result,indent=2))
+    (LOCAL/"replay_runtime.json").write_text(json.dumps(result,indent=2))
+    expected = json.loads((OUT/"evaluated.json").read_text(encoding="utf-8-sig"))["predictions_sha256"]
+    if result["official_file_sha256"] != expected:
+        raise ValueError(f"Valid rankings differ from the frozen predictions. Inspect {destination}. "
+                         f"Expected {expected}, generated {result['official_file_sha256']}.")
     print(result,flush=True)
 
 
@@ -232,8 +244,6 @@ if __name__=="__main__":
     parser.add_argument("--data-dir",type=Path,default=DATA)
     args=parser.parse_args()
     RELEASE,DATA=args.release,args.data_dir
-    if (OUT/"checkpoints"/"asset_emb.pkl").exists():
-        r.CACHE=OUT/"checkpoints"
     LOCAL.mkdir(parents=True,exist_ok=True)
     p,users=read_protocol()
     t=time.perf_counter()

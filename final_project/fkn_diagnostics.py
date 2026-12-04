@@ -22,6 +22,7 @@ def main():
     groups={}
     miss=None
     hit_counts=np.zeros((2,2),dtype=int)
+    retrieved=np.zeros(2,dtype=int)
     for uid,g in by:
         order=g.item.tolist()
         rel=sp.truth[uid]
@@ -31,12 +32,14 @@ def main():
         groups.setdefault(kind,[]).append(val)
         for j,targets in enumerate((rel&seen,rel-seen)):
             hit_counts[j]+=[len(targets),len(targets&set(order[:10]))]
+            retrieved[j]+=len(targets.intersection(order))
         if miss is None and val==0 and len(rel)==1 and rel<=set(order):
             i=next(iter(rel))
             miss=dict(user=uid,prior=len(seen),target=sp.items[i],new=i not in seen,
                       rank=order.index(i)+1,candidates=len(order),hits=0)
     results=dict(groups={k:dict(users=len(v),ndcg=np.mean(v)) for k,v in groups.items()},
-                 target_hits=dict(repeat=hit_counts[0].tolist(),new=hit_counts[1].tolist()),failure=miss)
+                 target_hits=dict(repeat=hit_counts[0].tolist(),new=hit_counts[1].tolist()),
+                 retrieved=dict(repeat=int(retrieved[0]),new=int(retrieved[1])),failure=miss)
     print(results)
     (f.OUT/"diagnostics.json").write_text(json.dumps(results,indent=2))
 
