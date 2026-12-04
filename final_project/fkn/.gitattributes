@@ -1,0 +1,4 @@
+predictions.csv -text
+checkpoints/*.txt -text
+checkpoints/*.pkl binary
+*.pdf binary

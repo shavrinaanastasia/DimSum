@@ -1,0 +1,5 @@
+{
+  "warm_weight": 0,
+  "cold_policy": "pop_and_sales",
+  "selection_end_exclusive": "2021-07-01"
+}

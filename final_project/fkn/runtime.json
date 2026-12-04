@@ -1,0 +1,12 @@
+{
+  "generation_seconds_including_loading": 27.5805110000656,
+  "data_load_seconds": 0.9100616000359878,
+  "feature_and_scoring_seconds": 26.67045060003875,
+  "candidates_min": 69,
+  "fallbacks": 0,
+  "invalid": 0,
+  "official_file_sha256": "95e6e0e626a0fd9817a623ba42be0344cc7ce9f924c855a64a61cc89af51e811",
+  "new_training_seconds": 0.0,
+  "reused_fitted_ensemble": true,
+  "replay_generation_seconds": 36.30292649997864
+}

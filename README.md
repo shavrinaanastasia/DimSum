@@ -4,6 +4,10 @@
 
 Team project for the LLM4Rec course (HSE University, 2026), built on the public [FAR-Trans](https://researchdata.gla.ac.uk/1658/) dataset ([paper](https://arxiv.org/abs/2407.08692)).
 
+## FKN final project
+
+The frozen team method scored **0.0733682821668129** in all-user nDCG@10 across the 500 official investors. The experiment code, checkpoints, and exact prediction file are in [the final submission](final_project/fkn/README.md). [Anna's cohort and cold-start analysis](cohorts/README.md) and [the fine-tuning results](final_project/fkn_lora_dev.json) report separate experiments.
+
 ## Team
 
 | Member | Individual research question |
@@ -128,8 +132,8 @@ Add `--max-users 100000` (and a fresh output directory) to run the full warm coh
 |---|---|---|
 | 1 | Research question, data example, study design (individual reports) | Done |
 | 2 | Loader, temporal split, evaluator, baselines, learned reranker, Qwen3.5 encoder, UMAP/PCA sweep | Done |
-| 3 | UMAP vs PCA at all *d*, ablations, failure analysis | Planned |
-| 4 | Final Top-10 predictions, report, presentation | Planned |
+| 3 | UMAP vs PCA at all *d*, ablations, failure analysis | Done |
+| 4 | Final Top-10 predictions, report, presentation | Predictions and paper prepared |
 
 ## Data
 

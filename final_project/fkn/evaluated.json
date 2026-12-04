@@ -1,0 +1,15 @@
+{
+  "method": "DimSum",
+  "protocol_sha256": "350165674ae34fbc8cad25051ee86eeae5930690bd96b4f6c65b6ef0af8e629d",
+  "predictions_sha256": "95e6e0e626a0fd9817a623ba42be0344cc7ce9f924c855a64a61cc89af51e811",
+  "excluded_rows": {
+    "reconstructed_initial_position_rows": 38019
+  },
+  "metrics": {
+    "users": 500,
+    "nonempty_truth_users": 71,
+    "empty_truth_users": 429,
+    "ndcg_at_10": 0.0733682821668129,
+    "ndcg_at_10_nonempty": 0.5166780434282598
+  }
+}

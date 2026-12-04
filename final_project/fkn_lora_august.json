@@ -1,0 +1,84 @@
+{
+  "cutoff": "2021-08-01",
+  "end_exclusive": "2021-09-01",
+  "users": 11217,
+  "active": 939,
+  "incumbent": {
+    "all": 0.040806438820257314,
+    "buyers": 0.48746094168991083,
+    "active": 939,
+    "new_hits": 84,
+    "new_total": 748,
+    "repeat_hits": 1118,
+    "repeat_total": 1381,
+    "discovery_buyers": 452,
+    "encoder_only_new_ndcg": 0.10396748414140562
+  },
+  "steps": 24,
+  "train_cutoffs": [
+    "2020-10-01",
+    "2020-12-01",
+    "2021-02-01",
+    "2021-04-01"
+  ],
+  "variants": {
+    "frozen": {
+      "all": 0.040806438820257314,
+      "buyers": 0.48746094168991083,
+      "active": 939,
+      "new_hits": 84,
+      "new_total": 748,
+      "repeat_hits": 1118,
+      "repeat_total": 1381,
+      "discovery_buyers": 452,
+      "encoder_only_new_ndcg": 0.10396748414140562,
+      "versus_frozen": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "better": 0,
+        "worse": 0
+      },
+      "versus_incumbent": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "better": 0,
+        "worse": 0
+      }
+    },
+    "tuned": {
+      "all": 0.0407902132260791,
+      "buyers": 0.4872671158220758,
+      "active": 939,
+      "new_hits": 88,
+      "new_total": 748,
+      "repeat_hits": 1106,
+      "repeat_total": 1381,
+      "discovery_buyers": 452,
+      "encoder_only_new_ndcg": 0.12573130508880895,
+      "versus_frozen": {
+        "delta": -1.622559417822297e-05,
+        "ci95": [
+          -0.00032756570967704894,
+          0.0002922832617580727
+        ],
+        "better": 89,
+        "worse": 96
+      },
+      "versus_incumbent": {
+        "delta": -1.622559417822297e-05,
+        "ci95": [
+          -0.00032756570967704894,
+          0.0002922832617580727
+        ],
+        "better": 89,
+        "worse": 96
+      }
+    }
+  }
+}

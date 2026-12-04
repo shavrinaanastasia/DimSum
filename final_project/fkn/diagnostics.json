@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "all_new": {
+      "users": 443,
+      "ndcg": 0.1502037543745144
+    },
+    "repeat_only": {
+      "users": 853,
+      "ndcg": 0.7605192202461711
+    },
+    "mixed": {
+      "users": 401,
+      "ndcg": 0.4862492568317481
+    }
+  },
+  "target_hits": {
+    "repeat": [
+      2605,
+      2186
+    ],
+    "new": [
+      1521,
+      279
+    ]
+  },
+  "failure": {
+    "user": "00017496858921195E5A",
+    "prior": 6,
+    "target": "GRS088003017",
+    "new": true,
+    "rank": 41,
+    "candidates": 74,
+    "hits": 0
+  }
+}
