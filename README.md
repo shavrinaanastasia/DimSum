@@ -4,9 +4,9 @@ Team project for the LLM4Rec course (HSE University, 2026), built on the public 
 
 ## FKN final project
 
-The frozen team method scored **0.0733682821668129** in all-user nDCG@10 across the 500 official investors. The experiment code, checkpoints, and exact prediction file are in [the final submission](final_project/fkn/README.md). [Anna's cohort and cold-start analysis](cohorts/README.md) and [the fine-tuning results](final_project/fkn_lora_dev.json) report separate experiments.
+The frozen team method scored **0.0733682821668129** in all-user nDCG@10 across the 500 investors in the 27 November FKN feedback package. The [release hashes, frozen predictions and reproduction instructions](final_project/fkn/README.md) identify the exact sample behind this result. [Anna's cohort and cold-start analysis](cohorts/README.md) and [the fine-tuning results](final_project/fkn_lora_dev.json) report separate experiments.
 
-The final paper asks whether frozen Qwen improves on character TF-IDF when both encode the same asset descriptions for a purchase-history reranker. The matched June difference was −0.000114 and its 95% interval included zero. The [paper](final_project/fkn/DimSum_FKN_paper.pdf) and [independent audit](final_project/fkn/AUDIT.md) explain the comparison, the official score, and the limitations of historical data reuse.
+The team paper asks whether frozen Qwen improves on character TF-IDF when both encode the same asset descriptions for a purchase-history reranker. The matched June difference was −0.000114 and its 95% interval included zero. The [original reviewed paper](final_project/fkn/DimSum_FKN_paper.pdf) and [independent audit](final_project/fkn/AUDIT.md) document the comparison and prior exposure to the benchmark period.
 
 The [author revision](final_project/fkn/DimSum_FKN_author_revision.pdf) adds a matched August reranking check and two historical retrieval tests. The [code, commands and results](final_project/fkn/post_review/README.md) reproduce the new evidence on page 6.
 
@@ -49,7 +49,7 @@ Each run writes `outputs/runs/<name>.json` (per-user nDCG@10, 95% bootstrap CI, 
 
 Upgrades over the first version:
 - **Larger candidate pool.** Top-50 per source, with iALS and EASE added as sources. Candidate recall rose from 0.91 to 0.97.
-- **Tuned iALS.** Implicit ALS (k = 64, reg = 100, tuned on non-test dates with `scripts/tune_ials.py`), used as a score and rank feature.
+- **Tuned iALS.** Implicit ALS (k = 64, reg = 100, historical tuning in `scripts/tune_ials.py` included an August 2021 window with outcomes through January 2022, overlapping the later November-package evaluation period), used as a score and rank feature.
 - **Investor risk-fit features.** Risk level, capacity, customer type, the average risk level of an asset's past buyers, and popularity within the user's risk segment.
 
 **Our protocol** (2022-06-01 → 2022-12-01, 2,588 warm users, repeat purchases count):

@@ -2,7 +2,7 @@
 
 Individual analysis by Anna Shreyber, built on the final FKN architecture by Anastasia Shavrina (`final_project/fkn` in the shared project). This folder contains only Anna's work. The FKN code and the team pipeline live in the shared repository (DimSum).
 
-All results come from frozen FKN checkpoints. The official model is not retrained.
+Warm checkpoint results reuse the fitted FKN trees. The cold-only model and matched text ablation use separate development fits. The compression experiment scores nearest neighbours directly.
 
 ## Individual research question
 
@@ -10,12 +10,12 @@ Anna's question in the shared README: *does the effect of compression differ bet
 
 This folder answers it directly:
 
-- **Does the effect of compression on nDCG@10 differ between sparse and heavy histories?** Yes, and the direction depends on the reducer. PCA-2 hurts sparse investors (interaction −0.014, 95% CI [−0.022; −0.007]) and leaves heavy ones unchanged. UMAP-8 and UMAP-2 hurt heavy investors more than sparse ones (interaction +0.013 [+0.005; +0.020] and +0.011 [+0.002; +0.020]). Replicated on the 2021-03-01 window. Details below.
+- **Does the effect of compression on nDCG@10 differ between sparse and heavy histories?** Yes, and the direction depends on the reducer. PCA-2 hurts sparse investors (interaction −0.014, 95% CI [−0.022; −0.007]) while the heavy-group estimate is +0.001 with an interval spanning zero. UMAP-8 and UMAP-2 hurt heavy investors more than sparse ones (interaction +0.013 [+0.005; +0.020] and +0.011 [+0.002; +0.020]). Replicated on the 2021-03-01 window. Details below.
 - Does FKN's advantage over popularity depend on purchase history (sparse, medium, heavy) and on sector diversity? Yes: the gap grows with history.
 - How do cold users (no purchase history before the cut-off) fare, and can a separate model serve them? A separate cold-start model beats masked FKN on cold users, and is not significantly different from popularity.
 - Do PCA and UMAP of investor embeddings separate these cohorts? PCA-2 and PCA-3 do; UMAP-2 does not.
 
-The compression experiment uses user-kNN on Qwen3.5 investor embeddings, the same neighbour logic as FKN's `userknn`. It is a kNN-only signal, not the full reranker, so the effect sizes are an upper bound on what the full pipeline would lose.
+The compression experiment scores purchases from neighbours in the Qwen3.5 investor embedding space. Its estimates apply to that standalone method and its legacy inputs. Measuring the effect in a full reranker requires a matched reranker experiment and cutoff-approved investor vectors. Running the historical compression experiment from scratch requires the separate investor embedding archive described below.
 
 ## Pipeline
 
@@ -28,7 +28,7 @@ The analysis runs on the same final FKN pipeline as the official submission, wit
 5. **Ablation** Qwen vs TF-IDF for asset text, with per-user results saved, so it can be split by cohort.
 6. **Paired comparison** with latest buy on the 500 official users, by history group.
 7. **PCA and UMAP** of investor embeddings, coloured by cohort, with a parameter sweep.
-8. **Compression and nDCG@10 by history.** User-kNN on Qwen3.5 investor embeddings, uncompressed and compressed to 128, 32, 8 and 2 dimensions by PCA or UMAP. Each variant is paired against the uncompressed one within sparse, medium and heavy histories, with the sparse-minus-heavy interaction (`shreyber/compression_cohorts.py`). Runs on windows 2021-06-01 and 2021-03-01, the only 2021 windows with Qwen embeddings and visible future purchases.
+8. **Compression and nDCG@10 by history.** User-kNN on Qwen3.5 investor embeddings, uncompressed and compressed to 128, 32, 8 and 2 dimensions by PCA or UMAP. Each variant is paired against the uncompressed one within sparse, medium and heavy histories, with the sparse-minus-heavy interaction (`shreyber/compression_cohorts.py`). Runs on windows 2021-06-01 and 2021-03-01.
 
 ## Best result
 
@@ -50,12 +50,12 @@ Window 2021-06-01, 60 days, 23,124 users (1,759 with a purchase).
 - FKN beats popularity in every warm-user group, and the gap grows with purchase history: heavy 10+ investors score 0.299 against 0.156 for popularity.
 - Among investors with a purchase, the score falls as diversification rises: 1 sector 0.642, 4+ sectors 0.455.
 - Masked FKN is worse than popularity for cold users with a purchase. A separate cold-start model fixes most of that gap but does not beat popularity with statistical confidence (pooled across four windows: +0.026 [−0.001; +0.053]).
-- Qwen and TF-IDF asset text give the same result: +0.00012 [−0.00036; +0.00062].
-- Against latest buy on the 500 official users, FKN gains +0.0091 [+0.0015; +0.0178]. The gain is concentrated in medium (+0.020) and heavy (+0.020, borderline) histories.
+- The matched Qwen-minus-TF-IDF difference was +0.00012 with a 95% interval of [−0.00036, +0.00062]. An advantage for either representation remains unresolved.
+- Against latest buy on the 500 official users, FKN gains +0.0091 [+0.0015; +0.0178]. The medium and heavy groups each had a point estimate near +0.020. Only the medium group’s nominal interval excluded zero. The analysis did not test a between-group difference.
 - For cohort segmentation, PCA with 2–3 components separates warm from cold users and history groups better (silhouette 0.17–0.19) than UMAP-2 (near zero, negative by history). Cold users sit almost exactly at the global mean of the embedding space, so neighbour-based signals cannot separate them.
 - **Compression and nDCG@10 by history (window 2021-06-01, 9,965 warm users, user-kNN on Qwen3.5 embeddings):**
   - Compression lowers nDCG overall, most at low dimensions. Uncompressed 0.0696; PCA-2 0.0552; UMAP-2 0.0613.
-  - PCA-2 is worst for sparse investors: −0.013 [−0.016; −0.011] against +0.001 [−0.006; +0.008] for heavy investors.
+  - PCA-2 reduced the sparse score by 0.013, compared with a change of +0.001 for heavy investors. The medium group had the largest absolute loss (0.030).
   - UMAP-8 and UMAP-2 are worst for heavy investors: −0.015 [−0.023; −0.007] and −0.018 [−0.027; −0.009], against −0.002 and −0.007 for sparse investors.
   - The interaction (sparse minus heavy) is significant for PCA-2 (−0.014) and for UMAP-8 (+0.013) and UMAP-2 (+0.011). It is not significant for PCA-128, PCA-32, PCA-8 and UMAP-128.
   - Replicated on window 2021-03-01 (7,937 warm users): PCA-2 −0.013, UMAP-8 +0.017, UMAP-2 +0.011, all significant in the same direction.
@@ -73,7 +73,7 @@ Full tables, intervals, and limitations: `shreyber/REPORT_cohorts_cold.md`.
 | Ablation Qwen vs TF-IDF by cohort | Done |
 | Paired comparison with latest buy | Done |
 | PCA/UMAP maps and sweep | Done |
-| Compression effect on nDCG@10 by history cohort (research question) | Done on windows 2021-06-01 and 2021-03-01 (the only 2021 windows with Qwen embeddings and visible future purchases) |
+| Compression effect on nDCG@10 by history cohort (research question) | Done on windows 2021-06-01 and 2021-03-01 |
 | Replay check of the official file | Done; differs from the recorded file (likely BLAS), not resolved |
 | 30-day HW3 window | Not done; needs the HW3 starter files at commit `2f5d110` |
 

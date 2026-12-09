@@ -1,4 +1,5 @@
-"""Append the team's post-review development evidence in free space on the references page."""
+"""Build the author revision from the reviewed paper and its recorded development results."""
+import argparse
 import json
 from pathlib import Path
 
@@ -22,9 +23,49 @@ a {color: #175b59}
 """
 
 
-def main():
-    original = HERE.parent / "DimSum_FKN_paper.pdf"
-    out = HERE.parent / "DimSum_FKN_author_revision.pdf"
+def place(page, rect, html, size=9.4, bold=False):
+    family = "Helvetica, sans-serif"
+    style = f"* {{font-family:{family};color:#182631}} body {{font-size:{size}pt;line-height:1.14;margin:0}}"
+    if bold:
+        style += "body {font-weight:bold;color:#175b59}"
+    space, _ = page.insert_htmlbox(rect, html, css=style, scale_low=.94)
+    if space < 0:
+        raise ValueError(f"Text does not fit on page {page.number + 1}")
+
+
+def revise_paragraph(page, prefix, html, size=10, *, bold=False, bottom=None):
+    matches = [b for b in page.get_text("blocks") if b[4].startswith(prefix)]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one paragraph starting with {prefix!r}")
+    block = pdf.Rect(matches[0][:4])
+    page.add_redact_annot(block, fill=False)
+    page.apply_redactions(images=pdf.PDF_REDACT_IMAGE_NONE, graphics=pdf.PDF_REDACT_LINE_ART_NONE)
+    place(page, pdf.Rect(68.4, block.y0, 528, bottom or block.y1 + 1), html, size, bold)
+
+
+def label_release(page, old, new, *, skip=()):
+    # Keep a short inline correction on its original baseline, including mixed-font paragraphs.
+    spans = [s for b in page.get_text("dict")["blocks"] for l in b.get("lines", []) for s in l["spans"]]
+    patches = []
+    for rect in page.search_for(old):
+        span = next((s for s in spans if pdf.Rect(s["bbox"]).contains(rect.tl + pdf.Point(.1, .2))
+                     and old.casefold() in s["text"].casefold()), None)
+        if not span or any(label in span["text"] for label in skip):
+            continue
+        font = "hebo" if "Bold" in span["font"] else "helv"
+        origin = pdf.Point(rect.x0, span["origin"][1])
+        word = new.capitalize() if old.capitalize() in span["text"] else new
+        scale = min(1., rect.width / pdf.get_text_length(word, fontname=font, fontsize=span["size"]))
+        patches.append((origin, word, font, span["size"], pdf.sRGB_to_pdf(span["color"]), scale))
+        page.add_redact_annot(rect, fill=False)
+    if patches:
+        page.apply_redactions(images=pdf.PDF_REDACT_IMAGE_NONE, graphics=pdf.PDF_REDACT_LINE_ART_NONE)
+    for origin, word, font, size, color, scale in patches:
+        page.insert_text(origin, word, fontname=font, fontsize=size, color=color,
+                         morph=(origin, pdf.Matrix(scale, 1)))
+
+
+def main(original, out):
     temporal = json.loads((HERE / "temporal_check.json").read_bytes())
     windows = json.loads((HERE / "retrieval_check.json").read_bytes())["windows"]
     rerank_rows = ""
@@ -53,7 +94,8 @@ def main():
     content = f"""
     <h2>Author response after the Stanford review</h2>
     <p>The Stanford workshop review covers the <a href="{REPO}/blob/{REF}/final_project/fkn/DimSum_FKN_paper.pdf">original paper</a>.
-    Both follow-up checks exclude the 500 official investors from evaluation and use outcomes before September 2021.</p>
+    Both follow-up checks exclude the 500 package investors from evaluation and use outcomes before September 2021.
+    <a href="{REPO}/tree/6d18e16d91d3dc2cd105e61075078d31d315284f/final_project/fkn/post_review">Code and recorded results</a>.</p>
     <h3>Does the matched reranking result carry into August?</h3>
     <p>Each model used the same twelve historical 30-day windows, investor grouping, candidate order,
     357 trees per fit and seeds 0, 1 and 2. Only three text features changed.
@@ -82,6 +124,51 @@ def main():
     A larger pool would need an end-to-end ranking test to establish a gain in nDCG.</p>
     """
     doc = pdf.open(original)
+    revise_paragraph(doc[0], "We study a practical choice",
+        "Can a frozen language encoder improve the order of plausible financial assets beyond a lexical encoding of "
+        "the same descriptions? On identical June shortlists, the Qwen-minus-TF-IDF difference was −0.000114 "
+        "(95% interval spanning zero). On the 500-user FKN package attached to the November feedback activity, "
+        "the full pipeline scored 0.073368, versus 0.064225 for Latest buy, and 0.516678 among 71 buyers. "
+        "Earlier experiments overlapped this period. Page 3 documents the exposure.", 10.3)
+    revise_paragraph(doc[1], "Official FKN benchmark", "FKN benchmark on the 27 November package", 14.3, bold=True)
+    place(doc[1], pdf.Rect(68.4, 754, 528, 788),
+          "We reran the four classical methods. The release supplies the Encoder, its lexical control and the Ranker "
+          "reference scores. A replacement defence roster requires its own evaluation.", 8.7)
+    revise_paragraph(doc[2], "After freezing the official model",
+          "After the model was frozen, we scored identical June shortlists for the 1,697 buyers. The other 8,268 investors "
+          "contributed zero to the 9,965-user mean. All-user nDCG@10 was 0.0804 for user neighbours, 0.0785 for implicit "
+          "matrix factorisation, 0.0752 for personalised PageRank, 0.0544 for co-purchase rules and 0.0913 for the "
+          "full reranker. The first two June rows on page 2 isolate the text representation.", 10.1)
+    revise_paragraph(doc[2], "Harte et al. improved",
+        "Harte et al. improved BERT4Rec by initialising it with LLM item embeddings on two datasets [5]. "
+        "Our matched result supports character TF-IDF as the reference for a new warm-user deployment. "
+        "For warm investors who opt into discovery, test the 24-step adapter against TF-IDF and frozen Qwen on "
+        "identical unseen candidates. Include 90-day popularity for any extra retrieval slots (p. 6). "
+        "Measure purchase relevance and incremental serving cost before expanding the pilot.", 10.1)
+    place(doc[2], pdf.Rect(68.4, 764, 528, 789),
+          "Two-tower retrieval would change the shortlist. The course news-RAG example changes the evidence supplied "
+          "to a ranker. Both answer different questions from our fixed-shortlist encoder test.", 8.6)
+    place(doc[3], pdf.Rect(68.4, 708, 528, 785),
+          "<b>Which June score should be reproduced?</b> The 0.09141 warm score here comes from Anna’s independent "
+          "feature build. The archived June checkpoint scored 0.091345 on Anastasiia’s build (p. 2). The page 2 "
+          "matched refits compare text representations within one build. The history bins on page 3 compare the "
+          "complete pipeline with Latest buy. Only the 5–9 group has a nominal interval above zero; differences "
+          "between bins or a Qwen-specific subgroup benefit would require separate tests.", 9)
+    revise_paragraph(doc[4], "Anna independently recovered",
+          "Anna rescored the archived CSV at 0.073368. Her raw-input replay generated a different CSV (0.074255). "
+          "Candidate fingerprints differ before fitting. The exact numerical cause remains unresolved. The result on "
+          "page 2 belongs to the archived CSV.", 8.7)
+    place(doc[4], pdf.Rect(68.4, 768, 528, 793),
+          "The 27.58 s includes EASE and iALS construction, with fitted trees and 702 cached vectors (about 3 MB). "
+          "There were zero per-user LLM calls. Incremental encoder cost and cache refresh time were unmeasured.", 8.7)
+    revise_paragraph(doc[5], "AI assistance was used",
+          "Claude and Codex assisted with implementation, runs, automated checks and drafting.", 8.4)
+    for index, replacement in enumerate(("frozen", "package", "package", "package", "package")):
+        label_release(doc[index], "official", replacement, skip=("official evaluator",))
+    label_release(doc[2], "final roster", "Nov. roster")
+    place(doc[5], pdf.Rect(68.4, 198, 528, 223),
+          "Anastasiia hand-checked HW3 T100 nDCG (hits at 1, 3, 5; six targets; 0.570966). "
+          "For this package, Anna independently rescored the frozen CSV, and the verifier automated the per-user arithmetic.", 8.6)
     page = doc[-1]
     space, scale = page.insert_htmlbox(pdf.Rect(66.4, 296, 529, 785), content, css=CSS, scale_low=.9)
     if space < 0:
@@ -99,4 +186,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--original", type=Path, default=HERE.parent / "DimSum_FKN_paper.pdf")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    if args.original.resolve() != (HERE.parent / "DimSum_FKN_paper.pdf").resolve() and args.out is None:
+        parser.error("Supply --out for an alternate input PDF.")
+    main(args.original, args.out or HERE.parent / "DimSum_FKN_author_revision.pdf")

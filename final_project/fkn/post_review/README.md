@@ -33,4 +33,4 @@ with at least one first-time target separately within each window. The
 reranking bootstrap resamples the complete development roster, including
 investors with empty future purchase sets.
 
-To regenerate the public paper from its predecessor and both JSON files, install PyMuPDF and run `python final_project/fkn/post_review/build_author_revision.py` from the repository root.
+To regenerate the public paper from its predecessor and both JSON files, install PyMuPDF and run `python final_project/fkn/post_review/build_author_revision.py` from the repository root. The revision identifies the November release, explains prior exposure and replay differences, and separates the measured batch time from the unmeasured incremental encoder cost. The course copy uses the same builder with a review-linked original and a separate output path.
