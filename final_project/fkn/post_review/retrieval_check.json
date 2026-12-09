@@ -1,0 +1,49 @@
+{
+  "windows": [
+    {
+      "cutoff": "2021-03-01",
+      "end_exclusive": "2021-04-30",
+      "roster": 7937,
+      "buyers_with_new_targets": 1291,
+      "eligible_assets": 757,
+      "character_vocabulary": 13531,
+      "word_vocabulary": 3801,
+      "new_targets": 2349,
+      "base_hits": 2102,
+      "incremental_hits": {
+        "popularity": 65,
+        "character_tfidf": 24,
+        "word_tfidf": 26,
+        "qwen": 12
+      },
+      "qwen_minus_char_recall": -0.005108556832694764,
+      "paired_95_ci": [
+        -0.009758478063318685,
+        -0.0004344048653344917
+      ]
+    },
+    {
+      "cutoff": "2021-06-01",
+      "end_exclusive": "2021-07-31",
+      "roster": 9965,
+      "buyers_with_new_targets": 844,
+      "eligible_assets": 767,
+      "character_vocabulary": 13628,
+      "word_vocabulary": 3836,
+      "new_targets": 1521,
+      "base_hits": 1221,
+      "incremental_hits": {
+        "popularity": 44,
+        "character_tfidf": 10,
+        "word_tfidf": 19,
+        "qwen": 11
+      },
+      "qwen_minus_char_recall": 0.0006574621959237344,
+      "paired_95_ci": [
+        -0.005021971123666039,
+        0.006707020647374177
+      ]
+    }
+  ],
+  "script_sha256": "4b31b0fda7f58a546b6b7d62ca3db5fdc812198b4da7190e546c5b76dd9f755e"
+}

@@ -8,6 +8,8 @@ The frozen team method scored **0.0733682821668129** in all-user nDCG@10 across 
 
 The final paper asks whether frozen Qwen improves on character TF-IDF when both encode the same asset descriptions for a purchase-history reranker. The matched June difference was −0.000114 and its 95% interval included zero. The [paper](final_project/fkn/DimSum_FKN_paper.pdf) and [independent audit](final_project/fkn/AUDIT.md) explain the comparison, the official score, and the limitations of historical data reuse.
 
+The [author revision](final_project/fkn/DimSum_FKN_author_revision.pdf) adds a matched August reranking check and two historical retrieval tests. The [code, commands and results](final_project/fkn/post_review/README.md) reproduce the new evidence on page 6.
+
 ## Team and original investor-compression questions
 
 | Member | Individual research question |

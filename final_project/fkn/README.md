@@ -2,6 +2,8 @@
 
 This directory accompanies the single team prediction file. The release fixes 500 warm users, 785 eligible assets and a repeat-allowed 60-day purchase window beginning 1 September 2021. The prediction program verifies the release roster and four source CSVs against their SHA-256 values. The evaluator comes from the instructor's ZIP. No credentials or model download are needed for the checkpoint replay.
 
+The [author revision](DimSum_FKN_author_revision.pdf) includes the post-review development results on page 6. The [original reviewed paper](DimSum_FKN_paper.pdf) and [follow-up code, commands and results](post_review/README.md) identify when each result was obtained.
+
 ## Generate and validate
 
 From the repository root, use Python 3.11.9 and the versions in `final_project/fkn/requirements.txt`. Extract the instructor's ZIP under `final_project/local/release/` so that `FAR_Trans_FKN_Final/protocol.json` is present. Extract the four FAR-Trans source CSVs under `data/FAR-Trans/`. A different release or data location can be supplied with `--release` and `--data-dir`.
