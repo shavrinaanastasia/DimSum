@@ -94,6 +94,12 @@
           -0.0006247355961234826,
           0.0006309891284275434
         ]
+      },
+      "primary_contrast_sensitivity": {
+        "buyers": 1697,
+        "buyer_qwen_minus_char": -0.0006672890741963775,
+        "all_user_paired_se": 0.00023784720355613876,
+        "all_user_mde_80pct_two_sided_05": 0.0006663492096523844
       }
     },
     "2021-08-01": {
@@ -190,6 +196,12 @@
           -0.0005623860879191382,
           0.00024637772412536535
         ]
+      },
+      "primary_contrast_sensitivity": {
+        "buyers": 939,
+        "buyer_qwen_minus_char": -0.0006169938621565866,
+        "all_user_paired_se": 0.00017477910856144135,
+        "all_user_mde_80pct_two_sided_05": 0.0004896585669806957
       }
     }
   },

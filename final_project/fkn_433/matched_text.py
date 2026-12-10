@@ -5,6 +5,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from statistics import NormalDist
 
 import lightgbm as lgb
 import numpy as np
@@ -157,13 +158,26 @@ def report(args):
         if history_sizes.isna().any():
             raise ValueError("Unexpected missing history for a warm development investor")
         in_group = history_sizes.between(2, 4).to_numpy()
+        has_target = np.array([bool(split.truth.get(user)) for user in roster])
         with np.load(args.work / f"tfidf_{date}.npz") as lexical:
-            benefit = (base - lexical["scores"])[in_group]
+            delta = base - lexical["scores"]
+            if np.any(base[~has_target]) or np.any(lexical["scores"][~has_target]):
+                raise ValueError("An investor without a target received a nonzero score")
+        benefit = delta[in_group]
+        standard_error = delta.std(ddof=1) / np.sqrt(len(delta))
+        normal = NormalDist()
+        sensitivity = {
+            "buyers": int(has_target.sum()),
+            "buyer_qwen_minus_char": delta[has_target].mean(),
+            "all_user_paired_se": standard_error,
+            "all_user_mde_80pct_two_sided_05": (normal.inv_cdf(.975) + normal.inv_cdf(.8)) * standard_error,
+        }
         subgroup = {"users": len(benefit), "better": int((benefit > 0).sum()),
                     "worse": int((benefit < 0).sum()), "qwen_minus_char": benefit.mean(),
                     "paired_ci": mean_interval(benefit)}
         result[date] = {"users": len(roster), "end_exclusive": end, "arms": rows,
-                        "paired_pooling": same_path, "history_2_to_4": subgroup}
+                        "paired_pooling": same_path, "history_2_to_4": subgroup,
+                        "primary_contrast_sensitivity": sensitivity}
     with np.load(args.pool) as pool:
         cosine = float(pool["min_last_token_cosine"])
     record = {"windows": result, "training_rows": 1622685, "monthly_training_windows": 12,
