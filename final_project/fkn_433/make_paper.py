@@ -83,14 +83,13 @@ def build(commit, dev_commit, out, review_source):
       "-0.000114 in June. The same fits gave -0.000052 in August. Both paired intervals include zero. "
       "The full system improved on Latest Buy, while these two windows gave no reliable evidence to justify "
       "replacing character TF-IDF with frozen Qwen in the reranker.")
-    p("The matched experiment in the Stanford-reviewed paper", "h")
-    p("The review asks whether the models were compared under the same grouping, horizon and tree budget across "
-      "multiple seeds. <b>Yes.</b> The first two development rows on "
-      +link("page 2 of the original manuscript",ORIGINAL)+" report 0.091469 for Qwen and 0.091583 for character "
-      "TF-IDF on the same 9,965 investors. Both used twelve 30-day training windows, identical candidates, investor "
-      "grouping, 357 trees per fit and seeds 0, 1 and 2. Only three text features changed. The paired 95% interval "
-      "for the difference was [-0.000594, +0.000349]. The original also reported the 24-step adapter in June and "
-      "August. The later comparisons are identified on pages 2-4. "
+    p("The matched experiment on 9,965 June investors", "h")
+    p("On identical candidate rows, last-token Qwen scored <b>0.091469</b> and character TF-IDF scored "
+      "<b>0.091583</b> all-user nDCG@10. Only three text features changed. Both fits used twelve 30-day training "
+      "windows, grouped rows by investor across months, and trained 357 trees per seed (0, 1 and 2). The paired "
+      "95% interval for Qwen minus TF-IDF was [-0.000594, +0.000349]. Investors without an eligible purchase "
+      "contributed zero. "+link("The Stanford-reviewed manuscript",ORIGINAL)+" reported this comparison on page 2 "
+      "and the 24-step adapter results in June and August. Pages 2-4 here identify the later experiments. "
       +link("Responses to the eight reviewer questions",REPO+"/blob/"+dev_commit+"/final_project/fkn_433/STANFORD_RESPONSE.md")+".", "small")
     p("Official final evaluation", "h")
     p("The v2 release fixes 433 investors who bought an eligible asset in June-August 2021 and at least three "
@@ -114,43 +113,48 @@ def build(commit, dev_commit, out, review_source):
       "Its first ten have no learned relevance ordering. That control measures the whole reranker’s effect.", "small")
     story.append(PageBreak())
     p("What the encoder comparison tests", "title")
-    p("LLM-Rec [2] enriches item descriptions. Harte et al. [5] improved BERT4Rec on two datasets by initialising "
-      "item embeddings from language models. CoLLM [6] maps collaborative features into an LLM; LLMEmb [8] trains "
-      "item vectors with collaborative and contrastive objectives. On FAR-Trans [1], we test whether frozen asset "
-      "embeddings improve an existing purchase-history ranker.")
+    p("LLM-Rec [2] enriches item text. Harte et al. [5] initialised BERT4Rec with language-model embeddings. "
+      "CoLLM [6] and LLMEmb [8] incorporate collaborative signals into language models or item vectors. "
+      "Here the FAR-Trans [1] ranker already has purchase-history features.", "small")
     p("From historical data to a ranking", "h")
-    p("We remove duplicate transactions and reconstructed positions (negative IDs). Assets need metadata and a "
-      "positive pre-cutoff price. Profiles meet timestamp and questionnaire-date rules. From 785 eligible assets, "
-      "we shortlist prior buys plus the top 50 each from user and item neighbours, EASE [4], implicit ALS and 90-day popularity.")
-    p("Qwen3.5-0.8B reads the asset name, category, subcategory, sector and industry. PromptEOL [3] uses the last "
-      "token of a one-word prompt to represent the whole description (revision 2fc06364715b967f1860aea9cf38778875588b17). "
-      "Three features enter LightGBM: cosine to an investor’s purchase profile (365-day half-life), its rank among "
-      "eligible assets, and maximum cosine to a different historical asset (zero if none). Other features describe "
-      "purchases, sales, recency, repeat intervals, prices, popularity and collaborative scores.")
+    p("We exclude duplicate transactions and reconstructed positions (negative IDs). Profiles meet timestamp and "
+      "questionnaire-date rules. The 785 eligible assets have metadata and a positive pre-cutoff price. Shortlists "
+      "combine prior buys with the top 50 each from user and item neighbours, EASE [4], implicit ALS and 90-day popularity.", "small")
+    p("We use Qwen/Qwen3.5-0.8B and its AutoTokenizer at revision "
+      "2fc06364715b967f1860aea9cf38778875588b17. The three-line PromptEOL [3] template inserts the asset name, "
+      "category, subcategory and any available sector and industry at {t}.", "small")
+    p('<font name="Courier">This financial asset:<br/>"{t}"<br/>means in one word:"</font>', "small")
+    p("We left-pad and truncate to 128 tokens. The FP32 encoder uses the last non-padding token’s final hidden "
+      "state. The mean-pooling control averages the same layer over all non-padding tokens, including the prompt. "
+      "LightGBM receives cosine to the purchase profile (365-day half-life), its rank among eligible assets and "
+      "maximum cosine to a different past asset (zero if none), alongside transaction and collaborative features.", "small")
     p("Matched ablation on development data", "h")
-    p("Both encoders see the same strings. All fits share candidates and order, behavioural features, labels, twelve "
-      "30-day training windows, one group per investor across months, 357 trees and seeds 0, 1 and 2. Only three text "
-      "features change. Character TF-IDF uses lowercase word-boundary 3-5-grams, sublinear term frequency, smoothed IDF, "
-      "minimum document frequency one and L2-normalised rows. It fits each cutoff’s eligible descriptions "
-      "(13,628 June dimensions). Both encoders use normalised dot products. The June fits also score August.")
+    p("Both rankers share ordered candidates, investor groups, twelve 30-day windows, 357 trees per fit and seeds "
+      "0, 1 and 2. Only three text features change. TF-IDF fits each cutoff’s eligible descriptions (13,628 June "
+      "dimensions) with lowercase word-boundary character 3-5-grams, sublinear term frequency, smoothed IDF and "
+      "minimum document frequency one. Both methods use L2-normalised dot products. The June fits score August, "
+      "previously used for adapter evaluation.", "small")
     june_refit, aug_refit = temporal["2021-06-01"], temporal["2021-08-01"]
-    p(f"June used 60 days ({june_refit['users']:,} investors, {june_refit['buyers']:,} buyers) and August used "
-      f"31 ({aug_refit['users']:,} investors, {aug_refit['buyers']:,} buyers). Qwen minus character TF-IDF was "
-      f"{june_refit['qwen_minus_tfidf']:+.6f} in June (paired 95% interval [{june_refit['ci'][0]:+.6f}, "
-      f"{june_refit['ci'][1]:+.6f}]) and {aug_refit['qwen_minus_tfidf']:+.6f} in August "
-      f"([{aug_refit['ci'][0]:+.6f}, {aug_refit['ci'][1]:+.6f}]). These intervals use 3,000 investor resamples of the fitted "
-      "ensembles. Investors with no future targets contribute zero. August had already been used to check the adapter. "
-      "Both estimates leave the direction unresolved.")
-    p("June selected the saved ensemble (0.091345) over a 60-day challenger (0.090144) and their rank fusion "
-      "(0.090269). Horizon, grouping and tree budget changed together in that comparison. Only the matched refits "
-      "isolate the text representation.", "small")
+    windows = load(HERE / "matched_text.json")["windows"]
+    contrast_rows = []
+    for label, date, refit in [("June (60 days)", "2021-06-01", june_refit),
+                               ("Aug. (31 days)", "2021-08-01", aug_refit)]:
+        sensitivity = windows[date]["primary_contrast_sensitivity"]
+        assert refit["buyers"] == sensitivity["buyers"]
+        contrast_rows.append([label, f"{refit['users']:,} / {refit['buyers']:,}",
+                              f"{refit['qwen_minus_tfidf']:+.6f}", f"{sensitivity['buyer_qwen_minus_char']:+.6f}",
+                              f"{sensitivity['all_user_mde_80pct_two_sided_05']:.6f}"])
+    p("Qwen minus character TF-IDF in nDCG@10. Investors without targets score zero. Buyer-only means retain "
+      "every eligible buyer, including those with no hits.", "small")
+    table(["Window", "Investors / buyers", "All-user diff.", "Buyer diff.", "80% MDE"],
+          contrast_rows, [32,40,31,29,28])
+    p(f"The paired 95% all-user intervals were [{june_refit['ci'][0]:+.6f}, {june_refit['ci'][1]:+.6f}] in June and "
+      f"[{aug_refit['ci'][0]:+.6f}, {aug_refit['ci'][1]:+.6f}] in August (3,000 investor resamples). "
+      "At 80% power and nominal two-sided 5% alpha, the approximate minimum detectable effect (MDE) equals "
+      "2.80 times the paired all-user standard error, conditional on the fitted ensembles.", "small")
     p("Stronger text controls inside the same reranker", "h")
-    extension = load(HERE / "matched_text.json")
-    windows = extension["windows"]
-    p("After review, we repeated the matched refit with five text representations. For Qwen mean pooling, the "
-      "model and one-word prompt are fixed, and we average the final hidden states over non-padding tokens. "
-      "MiniLM uses the same asset descriptions. BM25 replaces cosine by lexical relevance for the profile, "
-      "the best other historical asset and the profile rank. All arms retain the same three feature positions.", "small")
+    p("After review, five representations filled the same three feature positions. MiniLM uses the same asset "
+      "descriptions. BM25 substitutes lexical relevance for cosine in the profile, rank and maximum.", "small")
     arm_labels = {"qwen":"Qwen last (cached)", "tfidf":"Character TF-IDF", "mean":"Qwen mean",
                   "minilm":"MiniLM", "bm25":"BM25"}
     arms = list(arm_labels)
@@ -174,12 +178,12 @@ def build(commit, dev_commit, out, review_source):
         inference = "Adjusted intervals excluded zero for " + ", ".join(details) + "."
     else:
         inference = "All eight adjusted intervals included zero."
-    p("Paired intervals adjust for four alternatives in each window. "+inference+" For a pooling-only comparison, "
-      "the same forward pass and feature code produced fresh last-token controls of "
-      f"{windows['2021-06-01']['paired_pooling']['last']:.6f} and {windows['2021-08-01']['paired_pooling']['last']:.6f}. "
-      + " ".join(f"{label} mean minus last was {windows[day]['paired_pooling']['mean_minus_last']:+.6f}."
-                 for day,label in [("2021-06-01","June"),("2021-08-01","August")])
-      +" Both adjusted pooling intervals included zero. Single-seed results and intervals are in the "
+    p("Bonferroni-adjusted bootstrap intervals use 10,000 paired investor resamples and familywise alpha 0.05. "
+      "Four alternatives versus cached Qwen in two windows give eight contrasts (alpha 0.05/8). "+inference+
+      " The pooling-only comparison uses the same forward pass and feature code, with a separate two-window "
+      f"family (alpha 0.05/2). Mean minus last was {windows['2021-06-01']['paired_pooling']['mean_minus_last']:+.6f} "
+      f"in June and {windows['2021-08-01']['paired_pooling']['mean_minus_last']:+.6f} in August. Both intervals "
+      "included zero. Per-seed scores and intervals appear in the "
       +link("development results",REPO+"/blob/"+dev_commit+"/final_project/fkn_433/matched_text.json")+".", "small")
     story.append(PageBreak())
     p("Failures, alternative methods and deployment", "title")
@@ -189,6 +193,9 @@ def build(commit, dev_commit, out, review_source):
       "of 74 candidates and earned zero nDCG@10. Dong et al. [9] found that low retrieval coverage could limit "
       "cold-start recommendation. For these warm investors, 76% of missed first-time targets had already reached the shortlist.")
     p("Where else might an LLM help?", "h")
+    p("In June, the saved ensemble (0.091345) outscored a 60-day challenger (0.090144) and their rank fusion "
+      "(0.090269). Horizon, grouping and tree budget changed together. The matched refits on page 2 isolate the "
+      "text representation.", "small")
     p("On identical June shortlists, all-user nDCG was 0.0804 for user neighbours, 0.0785 for implicit ALS, "
       "0.0752 for personalised PageRank, 0.0544 for co-purchase rules and 0.0913 for the complete ranker. "
       "We scored 1,697 buyers and counted the other 8,268 investors as zeros.")
