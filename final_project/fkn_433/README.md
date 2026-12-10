@@ -33,3 +33,21 @@ The generator stops if the Qwen features are missing or nonfinite, or if a ranki
 The union’s original order is ascending asset index. Its first ten scored 0.042704 on the same roster. This control isolates the effect of the complete learned ordering over its input rows. The candidates had no common retrieval-score order. The archived November paper, 500-user predictions, timings and peer-review evidence remain in [the earlier package directory](../fkn/README.md).
 
 **Historical exposure.** The 433-user rerun used the existing development-selected checkpoints and strictly pre-cutoff feature rows. HW3 had previously evaluated all 433 eventual final users in a September 30-day window, including 408 with an eligible target. An earlier iALS parameter grid included outcomes through January 2022. The archive leaves open which historical window determined the inherited settings. The retrospective result therefore cannot establish performance on an untouched future period.
+
+## Additional checks after the workshop review
+
+The [historical text and subgroup checks](review_checks.json) and [adapter sensitivity results](adapter_sensitivity.json) use outcomes ending before 1 September 2021. These analyses followed the original Stanford review and the freeze of the official submission. Each method, history bin and training configuration is reported. The official CSV and checkpoint hashes appear above.
+
+* The first comparison ranks already-shortlisted unseen assets for warm investors who subsequently bought an asset new to them. Binary nDCG includes all their first-time targets in the ideal denominator. A separate retrieval comparison adds ten unseen assets outside each shortlist and counts extra hits. MiniLM uses mask-weighted mean pooling and L2-normalized embeddings; character TF-IDF and Qwen use normalized purchase-profile cosine. BM25 uses word unigrams, positive Robertson IDF, k1=1.2, b=0.75, and historical term-presence queries weighted by purchases with a 365-day half-life. Ties follow ISIN order. Paired user bootstrap intervals use 10,000 resamples with Bonferroni adjustment for two new text contrasts in two windows.
+* The June subgroup analysis uses Anna’s independently fitted Qwen and TF-IDF rerankers. It joins her per-user scores to the count of distinct assets previously bought. It includes all users in each of four historical bins, accounts for four comparisons, and reports paired percentile intervals and a two-sided within-user sign-flip sensitivity check (100,000 draws).
+* The adapter checks repeat the original four pre-June training snapshots and seed 42. A longer fit (rank 8, 48 steps) and a higher-capacity fit (rank 16, 24 steps) use the same last decoder MLP, fixed scaling factor 1 and frozen downstream ranker. June and August reproduce the archived rank-8, 24-step reference before interpreting the new arms. Paired 95% intervals are nominal, based on 5,000 bootstrap samples of the original roster size.
+
+Use the prediction environment above plus CPU PyTorch 2.15.0 and Transformers 5.22.2. The MiniLM download is public. Reproducing the adapter activation cache also requires the pinned Qwen snapshot in the Hugging Face cache.
+
+```powershell
+hf download sentence-transformers/all-MiniLM-L6-v2 config.json tokenizer_config.json tokenizer.json vocab.txt special_tokens_map.json model.safetensors --revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 --local-dir final_project/local/minilm
+python -B final_project/fkn_433/review_checks.py --data-dir data/FAR-Trans --minilm final_project/local/minilm --out final_project/local/text_check.json
+hf download Qwen/Qwen3.5-0.8B --revision 2fc06364715b967f1860aea9cf38778875588b17
+python -B final_project/fkn_lora_cache.py
+python -B final_project/fkn_433/adapter_sensitivity.py --data-dir data/FAR-Trans --frame-cache final_project/local/fkn --activations final_project/local/fkn_lora/activations.npz --out final_project/local/adapter_check.json
+```
