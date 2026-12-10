@@ -36,6 +36,8 @@ The union’s original order is ascending asset index. Its first ten scored 0.04
 
 ## Additional checks after the workshop review
 
+The [question-by-question author response](STANFORD_RESPONSE.md) links each of the eight reviewer questions to the relevant experiment, original manuscript or remaining limitation.
+
 The [historical text and subgroup checks](review_checks.json) and [adapter sensitivity results](adapter_sensitivity.json) use outcomes ending before 1 September 2021. These analyses followed the original Stanford review and the freeze of the official submission. Each method, history bin and training configuration is reported. The official CSV and checkpoint hashes appear above.
 
 * The first comparison ranks already-shortlisted unseen assets for warm investors who subsequently bought an asset new to them. Binary nDCG includes all their first-time targets in the ideal denominator. A separate retrieval comparison adds ten unseen assets outside each shortlist and counts extra hits. MiniLM uses mask-weighted mean pooling and L2-normalized embeddings; character TF-IDF and Qwen use normalized purchase-profile cosine. BM25 uses word unigrams, positive Robertson IDF, k1=1.2, b=0.75, and historical term-presence queries weighted by purchases with a 365-day half-life. Ties follow ISIN order. Paired user bootstrap intervals use 10,000 resamples with Bonferroni adjustment for two new text contrasts in two windows.
@@ -50,4 +52,19 @@ python -B final_project/fkn_433/review_checks.py --data-dir data/FAR-Trans --min
 hf download Qwen/Qwen3.5-0.8B --revision 2fc06364715b967f1860aea9cf38778875588b17
 python -B final_project/fkn_lora_cache.py
 python -B final_project/fkn_433/adapter_sensitivity.py --data-dir data/FAR-Trans --frame-cache final_project/local/fkn --activations final_project/local/fkn_lora/activations.npz --out final_project/local/adapter_check.json
+```
+
+### Matched refits inside the learned reranker
+
+The five arms share 1,622,685 training rows from twelve monthly snapshots, the same candidate order and behavioural features, and the same three seeds at 357 boosting rounds. Each LambdaRank group comprises one investor’s rows across months. Each snapshot’s ordered investor–asset pairs must reproduce its archived SHA-256. Only the three text-feature columns change. The Qwen-last and character-TF-IDF control ensembles must also reproduce both published window scores within 1e-12. For efficient development scoring, feature rows are constructed only for investors with a target. Every other roster member contributes exactly zero to every method. June has 9,965 roster members; August has 11,217.
+
+The mean-pooled Qwen arm uses the original revision, prompt, FP32 settings and final hidden layer, with left padding and an attention mask to exclude padding. The mean includes the instruction tokens. The cache builder checks finite hidden states and compares each asset’s last-token vector with the original cache. A separate numerical control takes last and mean from the same forward pass and passes them through identical feature extraction and fitting. It has two prespecified contrasts (June and August) with its own familywise 95% intervals. MiniLM uses its published mean-pooling operation. BM25 uses the same lexical parameters as the retrieval diagnostic. For BM25, the profile feature is the decay-weighted sum of historical asset-to-candidate BM25 scores. The other features are its within-universe rank and the maximum score from a different historical asset. All three are computed before cutoff.
+
+The [results](matched_text.json) include per-seed all-user means and paired investor-bootstrap intervals for each alternative minus last-token Qwen, with Bonferroni adjustment across eight contrasts. Intervals describe investor-sampling uncertainty conditional on the three fitted models. The same fits score June and August. For the exploratory 2–4-asset subgroup highlighted by Anna’s refit, a separate check measures Qwen minus character TF-IDF in the primary models. June reuses her discovery roster, and August provides a temporal follow-up; each interval is nominal and the history-size group is held fixed across windows. The commands below use the cached Qwen and MiniLM versions described above and write intermediate arrays locally.
+
+```powershell
+python -B final_project/fkn_433/qwen_pooling.py --out final_project/local/qwen_mean.npz
+$studyArgs = @('--data-dir','data/FAR-Trans','--frame-cache','final_project/local/fkn','--work','final_project/local/matched_text','--minilm','final_project/local/minilm','--pool','final_project/local/qwen_mean.npz')
+python -B final_project/fkn_433/matched_text.py @studyArgs
+python -B final_project/fkn_433/matched_text.py @studyArgs --report --out final_project/local/matched_text_check.json
 ```
