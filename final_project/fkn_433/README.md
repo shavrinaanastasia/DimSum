@@ -4,6 +4,8 @@ The FKN assignment designates `FAR_Trans_GSB_FKN_Final_433_v2.zip`. [The team CS
 
 ## Reproduce the final run
 
+The [final paper](DimSum_FKN_final_433.pdf) links to the [exact experiment commit](https://github.com/shavrinaanastasia/DimSum/commit/aaee8ea3812c14c5e1303c246f03449a60453091). To regenerate the public paper with ReportLab installed, run `python final_project/fkn_433/make_paper.py --experiment-commit aaee8ea3812c14c5e1303c246f03449a60453091 --out DimSum_FKN_final_433.pdf`.
+
 From the repository root, extract the instructor archive under `final_project/local/release/` and place the four FAR-Trans source CSVs under `data/FAR-Trans/`. Use Python 3.11.9 and the archived CPU environment.
 
 ```powershell
@@ -22,6 +24,12 @@ The generator reuses the [development-selected three-seed LambdaRank ensemble](.
 
 ## Evaluation and interpretation
 
+The Stanford review’s Questions for Authors asks for a matched multi-seed reranking comparison. The first two development rows on page 2 of [the exact paper reviewed](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf) already compare Qwen (0.091469) with character TF-IDF (0.091583) under the same grouping, horizon, candidates, 357-tree budget and three seeds. The paired 95% interval for the difference was −0.000594 to +0.000349. The August replication and retrieval checks followed that single review.
+
+The generator stops if the Qwen features are missing or nonfinite, or if a ranking fails validation. A second run reproduced the team and control files byte for byte.
+
 [Results](results.json) retain the full-precision course output and six bundled reference scores. A second implementation rebuilds the eligible universe and truth from the raw CSVs and checks every aggregate. The primary metric advantage over Latest Buy is +0.046725 (paired 95% user-bootstrap interval +0.033273 to +0.060975, 10,000 resamples). The gain over the supplied Encoder is +0.194761. These are complete-system comparisons. The fixed-shortlist text intervention is tested by the [matched Qwen/lexical development refits](../fkn/matched_control.json).
 
 The union’s original order is ascending asset index. Its first ten scored 0.042704 on the same roster. This control isolates the effect of the complete learned ordering over its input rows. The candidates had no common retrieval-score order. The archived November paper, 500-user predictions, timings and peer-review evidence remain in [the earlier package directory](../fkn/README.md).
+
+**Historical exposure.** The 433-user rerun used the existing development-selected checkpoints and strictly pre-cutoff feature rows. HW3 had previously evaluated all 433 eventual final users in a September 30-day window, including 408 with an eligible target. An earlier iALS parameter grid included outcomes through January 2022. The archive leaves open which historical window determined the inherited settings. The retrospective result therefore cannot establish performance on an untouched future period.

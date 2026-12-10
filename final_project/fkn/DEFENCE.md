@@ -1,4 +1,6 @@
-# Defence notes
+# Archived defence notes for the 500-user feedback run
+
+For the 15 December defence, use the [433-user paper and results](../fkn_433/README.md). The published v2 evaluator scored DimSum at 0.548458, Latest Buy at 0.501732 and the supplied Encoder at 0.353697. Every one of the 433 investors had at least three eligible targets. The figures below document the earlier feedback run.
 
 Allow roughly six minutes to present and four minutes for questions within the ten-minute team slot.
 
