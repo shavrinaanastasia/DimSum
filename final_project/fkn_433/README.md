@@ -4,7 +4,7 @@ The FKN assignment designates `FAR_Trans_GSB_FKN_Final_433_v2.zip`. [The team CS
 
 ## Reproduce the final run
 
-The [final paper](DimSum_FKN_final_433.pdf) links to the [exact experiment commit](https://github.com/shavrinaanastasia/DimSum/commit/aaee8ea3812c14c5e1303c246f03449a60453091). To regenerate the public paper with ReportLab installed, run `python final_project/fkn_433/make_paper.py --experiment-commit aaee8ea3812c14c5e1303c246f03449a60453091 --out DimSum_FKN_final_433.pdf`.
+The [final paper](DimSum_FKN_final_433.pdf) links to the [exact official-run commit](https://github.com/shavrinaanastasia/DimSum/commit/aaee8ea3812c14c5e1303c246f03449a60453091) and [later development checks](https://github.com/shavrinaanastasia/DimSum/commit/8522863b0bc716a92c9a58905ccd9c3a9816c98c). To regenerate the public paper with ReportLab installed, run `python final_project/fkn_433/make_paper.py --experiment-commit aaee8ea3812c14c5e1303c246f03449a60453091 --development-commit 8522863b0bc716a92c9a58905ccd9c3a9816c98c --out DimSum_FKN_final_433.pdf`.
 
 From the repository root, extract the instructor archive under `final_project/local/release/` and place the four FAR-Trans source CSVs under `data/FAR-Trans/`. Use Python 3.11.9 and the archived CPU environment.
 

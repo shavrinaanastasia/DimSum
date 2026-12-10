@@ -37,8 +37,8 @@ def review_url(source):
     return links.pop()
 
 
-def build(commit, out, review_source):
-    if not re.fullmatch(r"[a-f0-9]{40}", commit):
+def build(commit, dev_commit, out, review_source):
+    if not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (commit, dev_commit)):
         raise ValueError("Supply the full published experiment commit")
     result, run = load(HERE / "results.json"), load(HERE / "run.json")
     methods = {k: v["ndcg_at_10"] for k, v in result["references"].items()}
@@ -81,19 +81,22 @@ def build(commit, out, review_source):
       "Qwen features for lexical features on identical candidate rows gave a Qwen-minus-lexical difference of "
       "-0.000114 in June. Its paired interval includes zero. We find a complete-system advantage and no "
       "demonstrated incremental benefit of frozen Qwen for this reranking task.")
-    p("Clarification for the instructor: the original matched experiment", "h")
+    p("Stanford review clarification on the original experiment", "h")
     p("The Stanford review recognises the matched refits. Its Questions for Authors also asks for a fully "
       "matched reranking comparison across seeds. <b>The paper Stanford reviewed already reported that experiment.</b> "
       "On "+link("page 2 of the reviewed paper",ORIGINAL)+", the first two development rows use the same candidates, "
       "twelve 30-day training windows, investor grouping, 357 trees per fit and three seeds. Only the three text "
       "features change. Qwen scored 0.091469 and character TF-IDF 0.091583 across 9,965 investors. The paired "
       "95% interval for Qwen minus TF-IDF was [-0.000594, +0.000349]. We ask that this comparison receive "
-      "credit as evidence present at review. The August replication and retrieval tests on pages 2-3 are later work.", "small")
+      "credit as evidence present at review. The reviewed paper also contained the June and August rank-8/24-step "
+      "adapter test. The August matched Qwen/TF-IDF comparison, retrieval checks and further tests on pages 2-4 "
+      "followed the single official review.", "small")
     p("Official final evaluation", "h")
     p("The v2 release fixes 433 investors who bought an eligible asset in June-August 2021 and at least three "
       "distinct eligible assets during 1 September-30 October 2021. All 433 have future targets, so the primary "
       "all-user and secondary buyer-only means coincide. Repeats count. Binary nDCG@10 divides the discounted "
-      "gain of the top ten by ideal gain. The cohort measures ranking among active buyers.")
+      "gain of the top ten by ideal gain. June development fixed the checkpoints before we scored this roster. "
+      "Page 3 describes earlier exposure to this historical period.")
     labels = [("Popularity","popularity"),("CBF","cbf"),("Latest Buy","latest_buy"),
         ("Latest Buy or Sell","latest_buy_or_sell"),("Supplied original-text TF-IDF","original_text_cbf"),
         ("Supplied Qwen3-1.7B Encoder","llmrec_encoder"),("DimSum candidate union, unchanged order","candidate_order"),
@@ -113,7 +116,8 @@ def build(commit, out, review_source):
     p("LLM-Rec [2] used generated text to enrich item descriptions. Harte et al. [5] improved BERT4Rec by "
       "initialising it with language-model item embeddings on two datasets. We ask whether frozen asset-text "
       "embeddings help once a purchase-history pipeline has already produced a shortlist. FAR-Trans [1] lets us "
-      "hold the investor, available text and candidate rows fixed while replacing the representations.")
+      "hold the investor, available text and candidate rows fixed while replacing the representations. CoLLM [6] "
+      "maps collaborative representations into an LLM; our frozen encoder sees only asset metadata.")
     p("From historical data to a ranking", "h")
     p("We remove exact transaction duplicates and reconstructed positions (negative IDs). Assets need metadata and "
       "a positive price before cutoff. Profiles satisfy both timestamp and questionnaire-date rules. The 785-asset "
@@ -128,7 +132,9 @@ def build(commit, out, review_source):
     p("Qwen and character-boundary 3-5-gram TF-IDF receive identical input strings. Both models use the same "
       "candidate order, behavioural features, labels, twelve historical 30-day windows, investor grouping, "
       "357 trees per fit and seeds 0, 1 and 2. Only three text features change. The lexical model uses sublinear "
-      "term frequency, smoothed IDF and L2 normalisation. The same June fits score August without retraining.")
+      "term frequency, smoothed IDF and L2 normalisation. Lowercase character 3-5-grams are fitted on each "
+      "cutoff’s eligible asset descriptions (minimum document frequency 1; June vocabulary 13,628). "
+      "Both encoders use cosine: a dot product of L2-normalised vectors. The same June fits score August without retraining.")
     rows = []
     for date,label in [("2021-06-01","June, 60 days"),("2021-08-01","August, 31 days")]:
         r = temporal[date]
@@ -136,7 +142,8 @@ def build(commit, out, review_source):
             f"{r['all_tfidf']:.6f}",f"{r['qwen_minus_tfidf']:+.6f}"])
     table(["Window","Users / buyers","Qwen","TF-IDF","Difference"], rows, [39,38,27,27,29])
     p("The paired 95% intervals were [-0.000594, +0.000349] in June and [-0.000386, +0.000302] in August "
-      "(3,000 user resamples). Both span zero. August had a shorter horizon and was previously used for adapter "
+      "(3,000 user resamples after combining the three seeds). They measure investor-sampling uncertainty at fixed fits. "
+      "Both span zero. August had a shorter horizon and was previously used for adapter "
       "evaluation. No equivalence margin or prospective holdout was tested.")
     p("The separate June selection compared the saved historical ensemble (0.091345) with a 60-day challenger "
       "and their equal reciprocal-rank fusion (0.090269). The archived ensemble won. The matched Qwen refit "
@@ -182,6 +189,47 @@ def build(commit, out, review_source):
       "not identify which window determined the inherited parameters. The final rerun used the existing model, "
       "strictly pre-cutoff feature rows and zero new checkpoint fitting. This result is retrospective.")
     story.append(PageBreak())
+    p("Development tests prompted by the workshop review", "title")
+    checks = load(HERE / "review_checks.json")
+    adapters = load(HERE / "adapter_sensitivity.json")["windows"]
+    p("Can another text method rank first-time purchases?", "h")
+    p("For investors who later bought an asset new to them, we ranked previously unseen assets on the identical "
+      "historical shortlist. The ideal nDCG denominator includes every first-time target, including retrieval misses. "
+      "Later purchases define the diagnostic cohort and targets only. Each ranking uses cutoff-time inputs. "
+      "MiniLM [7] uses attention-mask mean pooling and normalised profile cosine. BM25 uses word unigrams, "
+      "k1=1.2 and b=0.75, with historical query terms weighted by decayed purchases.")
+    names = ["qwen", "character_tfidf", "minilm", "bm25", "popularity"]
+    table(["Dev buyers","Qwen","Char. TF-IDF","MiniLM","BM25","Pop. 90d"],
+          [[label, *[f"{checks['development_windows'][cut]['encoder_only_new_ndcg'][n]:.4f}" for n in names]]
+           for cut,label in [("2021-03-01","March (1,291)"),("2021-06-01","June (844)")]], [38,22,32,24,21,23])
+    p("In March, Qwen minus MiniLM was -0.0633 (adjusted interval -0.0810 to -0.0461), and Qwen minus BM25 "
+      "was -0.0922 (-0.1127 to -0.0721). Both June intervals spanned zero. Intervals use a paired investor "
+      "bootstrap and account for four contrasts. In the separate ten-slot retrieval test, MiniLM added 11 and 3 "
+      "first-time targets in March and June; BM25 added 23 and 15. Popularity added 65 and 44. MiniLM changes "
+      "both model and pooling. Their separate effects and the impact of BM25 or MiniLM inside LambdaRank remain open.")
+    p("Does more adapter training change the recommendation?", "h")
+    p("We trained on four pre-June snapshots, fixed seed 42, and varied either training duration or rank. "
+      "The adapted layer was the final MLP in every run. The two left score columns show encoder-only nDCG for "
+      "844 June and 452 August investors with a first-time purchase. The right columns show the complete reranker’s "
+      "change versus frozen over all 9,965 June and 11,217 August investors, including zero scores for empty targets.")
+    settings = [("rank8_steps0","Frozen"),("rank8_steps24","Rank 8 / 24 steps"),
+                ("rank8_steps48","Rank 8 / 48 steps"),("rank16_steps24","Rank 16 / 24 steps")]
+    table(["Adapter","June","August","June change","Aug. change"],
+          [[label, *[f"{adapters[cut][key]['encoder_only_new_ndcg']:.4f}" for cut in adapters],
+            *[f"{adapters[cut][key]['versus_frozen']['delta']:+.6f}" for cut in adapters]]
+           for key,label in settings], [49,23,23,33,32])
+    p("Longer training raised standalone June nDCG to 0.1912, while August fell to 0.1071 from 0.1257 at 24 steps. "
+      "All six nominal 95% paired intervals for the complete reranker included zero. This single-seed check leaves "
+      "other decoder layers and prospective performance open.", "small")
+    p("Which warm investors might benefit?", "h")
+    p("Anna’s independent June matched refit gave Qwen-minus-character-TF-IDF changes of -0.000199, +0.000715, "
+      "-0.000187 and -0.000192 for investors with 1, 2-4, 5-9 and 10+ previously bought assets. In the 2-4 group, "
+      "only 59 of 3,433 scores changed (34 improved, 25 declined). Its four-group adjusted bootstrap interval was "
+      "[+0.000010, +0.001532]; an adjusted paired sign-flip test gave p=0.0625. This exploratory result suggests "
+      "a group to retest in a fresh period. The analysis uses Anna’s own fits on the same June roster.")
+    p(link("Development code, model revision, per-method results and intervals",
+           REPO+"/tree/"+dev_commit+"/final_project/fkn_433"),"small")
+    story.append(PageBreak())
     p("Reproduction, contributions and review", "title")
     p(f"The final release is FAR_Trans_GSB_FKN_Final_433_v2.zip. Both the course evaluator and an independent "
       f"implementation scored {run['rows']:,} rows at {methods['DimSum']!r}. Each investor received ten distinct "
@@ -213,7 +261,9 @@ def build(commit, out, review_source):
     p("Review and AI disclosure", "h")
     p("Claude and Codex assisted with implementation, execution, verification and drafting. The single Stanford "
       "workshop review covers the "+link("earlier manuscript",ORIGINAL)+
-      ". The August matched comparison, retrieval follow-up and official 433-user results were added later.", "small")
+      ". The June multi-seed ablation and the rank-8/24-step adapter in June and August were present at review. "
+      "The August matched Qwen/TF-IDF comparison, retrieval tests, 433-user evaluation and additional sensitivity "
+      "analyses followed it.", "small")
     if review_source:
         p(link("Open the original Stanford review",review_url(review_source))+
           " &nbsp;|&nbsp; Target venue: Other - Recommender Systems Workshop", "small")
@@ -223,7 +273,9 @@ def build(commit, out, review_source):
             ("[2] Lyu et al. (2024). LLM-Rec: Personalized Recommendation via Prompting Large Language Models. Findings of NAACL.","https://aclanthology.org/2024.findings-naacl.39/"),
             ("[3] Jiang et al. (2024). Scaling Sentence Embeddings with Large Language Models. Findings of EMNLP.","https://aclanthology.org/2024.findings-emnlp.181/"),
             ("[4] Steck (2019). Embarrassingly Shallow Autoencoders for Sparse Data. WWW.","https://arxiv.org/abs/1905.03375"),
-            ("[5] Harte et al. (2023). Leveraging Large Language Models for Sequential Recommendation. RecSys.","https://arxiv.org/abs/2309.09261")]:
+            ("[5] Harte et al. (2023). Leveraging Large Language Models for Sequential Recommendation. RecSys.","https://arxiv.org/abs/2309.09261"),
+            ("[6] Zhang et al. (2025). CoLLM: Integrating Collaborative Embeddings into Large Language Models for Recommendation. IEEE TKDE.","https://arxiv.org/abs/2310.19488"),
+            ("[7] Sentence Transformers. all-MiniLM-L6-v2 model card, pinned revision.","https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41")]:
         p(link(label,url),"small")
 
     def footer(c, doc):
@@ -242,7 +294,8 @@ def build(commit, out, review_source):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--experiment-commit",required=True)
+    parser.add_argument("--development-commit",required=True)
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--review-source",type=Path,help="Review-linked PDF for the private course copy")
     args = parser.parse_args()
-    build(args.experiment_commit, args.out, args.review_source)
+    build(args.experiment_commit, args.development_commit, args.out, args.review_source)
