@@ -1,5 +1,7 @@
 # DimSum · final FKN submission
 
+**Archived November feedback package.** For the professor’s final assignment use the [433-user v2 predictions, results and run instructions](../fkn_433/README.md). This directory retains the frozen models, earlier scores and reviewed manuscript.
+
 This directory accompanies the single team prediction file. The release fixes 500 warm users, 785 eligible assets and a repeat-allowed 60-day purchase window beginning 1 September 2021. The prediction program verifies the release roster and four source CSVs against their SHA-256 values. The evaluator comes from the instructor's ZIP. No credentials or model download are needed for the checkpoint replay.
 
 The [author revision](DimSum_FKN_author_revision.pdf) includes the post-review development results on page 6. The [original reviewed paper](DimSum_FKN_paper.pdf) and [follow-up code, commands and results](post_review/README.md) identify when each result was obtained.

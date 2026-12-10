@@ -4,6 +4,8 @@ Team project for the LLM4Rec course (HSE University, 2026), built on the public 
 
 ## FKN final project
 
+**Official 433-user final.** DimSum scored **0.5484578383108775**, versus **0.5017324973355878** for Latest Buy. Use the [official hand-in, evaluation and reproduction commands](final_project/fkn_433/README.md). The November results below document the earlier feedback activity.
+
 The frozen team method scored **0.0733682821668129** in all-user nDCG@10 across the 500 investors in the 27 November FKN feedback package. The [release hashes, frozen predictions and reproduction instructions](final_project/fkn/README.md) identify the exact sample behind this result. [Anna's cohort and cold-start analysis](cohorts/README.md) and [the fine-tuning results](final_project/fkn_lora_dev.json) report separate experiments.
 
 The team paper asks whether frozen Qwen improves on character TF-IDF when both encode the same asset descriptions for a purchase-history reranker. The matched June difference was −0.000114 and its 95% interval included zero. The [original reviewed paper](final_project/fkn/DimSum_FKN_paper.pdf) and [independent audit](final_project/fkn/AUDIT.md) document the comparison and prior exposure to the benchmark period.
