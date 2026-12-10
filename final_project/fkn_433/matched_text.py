@@ -148,6 +148,7 @@ def report(args):
             np.testing.assert_array_equal(pooled["roster"], roster)
             delta = pooled["scores"] - last["scores"]
             same_path = {"last": last["scores"].mean(), "mean": pooled["scores"].mean(),
+                         "last_single_seed_means": last["seed_means"].tolist(),
                          "last_minus_archived": (last["scores"] - base).mean(),
                          "mean_minus_last": delta.mean(), "adjusted_ci": mean_interval(delta, .05/2)}
         split = frozen.r.make_split(history, date, end)
