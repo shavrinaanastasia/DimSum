@@ -1,6 +1,6 @@
-# Responses to the Stanford workshop review
+# Responses to the first Stanford workshop review
 
-The team received one official review for *Other - Recommender Systems Workshop*. The first two June results below and the original rank-8 adapter experiment were already in the manuscript the reviewer read. The course PDF links to that review. The later development experiments use historical purchases ending before 1 September 2021. [Original manuscript at the reviewed revision](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf)
+This page answers the first Stanford AI review for *Other - Recommender Systems Workshop*. The first two June results below and the original rank-8 adapter experiment were already in the manuscript the reviewer read. The course PDF links to the second review, which recommended workshop acceptance for the [revised manuscript](https://github.com/shavrinaanastasia/DimSum/blob/b06b3205960f360fef461892e1bd162dd5f4bca2/final_project/fkn_433/DimSum_FKN_final_433.pdf). The later development experiments use historical purchases ending before 1 September 2021. [Original manuscript at the reviewed revision](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf)
 
 | Reviewer question | Evidence and scope |
 |---|---|
@@ -15,4 +15,4 @@ The team received one official review for *Other - Recommender Systems Workshop*
 
 ### Official benchmark and historical exposure
 
-The Stanford review referred to the 500-user feedback package, which had 71 buyers. The instructor subsequently designated a 433-user roster selected for future purchases. The frozen team method scored 0.5484578383108775 on that release. Earlier course work examined the same period and the inherited iALS grid included later outcomes; the paper reports those limits explicitly. The newer benchmark score measures the complete system on a different population and cannot establish the incremental value of the text encoder. [Official evaluator results](results.json)
+The first Stanford review referred to the 500-user feedback package, which had 71 buyers. The instructor subsequently designated a 433-user roster selected for future purchases. The frozen team method scored 0.5484578383108775 on that release. Earlier course work examined the same period and the inherited iALS grid included later outcomes; the paper reports those limits explicitly. The newer benchmark score measures the complete system on a different population and cannot establish the incremental value of the text encoder. [Official evaluator results](results.json)

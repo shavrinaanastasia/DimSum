@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 OLD = HERE.parent / "fkn"
 REPO = "https://github.com/shavrinaanastasia/DimSum"
 ORIGINAL = REPO + "/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf"
+REVISED = REPO + "/blob/b06b3205960f360fef461892e1bd162dd5f4bca2/final_project/fkn_433/DimSum_FKN_final_433.pdf"
 
 
 def load(path):
@@ -28,6 +29,11 @@ def link(label, url):
 
 
 def review_url(source):
+    if source.suffix.lower() == ".txt":
+        url = source.read_text(encoding="utf-8-sig").strip()
+        if not re.fullmatch(r"https://paperreview\.ai/review\?token=[A-Za-z0-9_-]+", url):
+            raise ValueError("Expected one Stanford review URL in the text file")
+        return url
     import pymupdf
     with pymupdf.open(source) as source_pdf:
         links = {a["uri"] for p in source_pdf for a in p.get_links()
@@ -40,6 +46,7 @@ def review_url(source):
 def build(commit, dev_commit, out, review_source):
     if not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (commit, dev_commit)):
         raise ValueError("Supply the full published experiment commit")
+    selected_review = review_url(review_source) if review_source else None
     result, run = load(HERE / "results.json"), load(HERE / "run.json")
     methods = {k: v["ndcg_at_10"] for k, v in result["references"].items()}
     methods.update({k: v["metrics"]["ndcg_at_10"] for k, v in result["evaluator"].items()})
@@ -72,9 +79,9 @@ def build(commit, dev_commit, out, review_source):
 
     p("Does frozen Qwen improve on character TF-IDF for reranking a purchase-history shortlist?", "title")
     p("Anastasiia Shavrina and Anna Shreyber &nbsp;|&nbsp; Team DimSum, HSE FKN", "small")
-    if review_source:
-        p(link("Stanford AI review",review_url(review_source)) +
-          " &nbsp;|&nbsp; Other - Recommender Systems Workshop &nbsp;|&nbsp; Review of the earlier manuscript", "small")
+    if selected_review:
+        p(link("Stanford AI review of the revised paper", selected_review) +
+          " &nbsp;|&nbsp; Other - Recommender Systems Workshop", "small")
     p("Abstract", "h")
     p(f"On the official 433-investor FAR-Trans benchmark, DimSum scored {methods['DimSum']:.6f} nDCG@10, "
       f"versus {methods['latest_buy']:.6f} for Latest Buy and {methods['llmrec_encoder']:.6f} for the supplied Encoder. "
@@ -88,9 +95,9 @@ def build(commit, dev_commit, out, review_source):
       "<b>0.091583</b> all-user nDCG@10. Only three text features changed. Both fits used twelve 30-day training "
       "windows, grouped rows by investor across months, and trained 357 trees per seed (0, 1 and 2). The paired "
       "95% interval for Qwen minus TF-IDF was [-0.000594, +0.000349]. Investors without an eligible purchase "
-      "contributed zero. "+link("The Stanford-reviewed manuscript",ORIGINAL)+" reported this comparison on page 2 "
+      "contributed zero. "+link("The first manuscript reviewed by Stanford",ORIGINAL)+" reported this comparison on page 2 "
       "and the 24-step adapter results in June and August. Pages 2-4 here identify the later experiments. "
-      +link("Responses to the eight reviewer questions",REPO+"/blob/"+dev_commit+"/final_project/fkn_433/STANFORD_RESPONSE.md")+".", "small")
+      +link("Responses to the first review",REPO+"/blob/"+dev_commit+"/final_project/fkn_433/STANFORD_RESPONSE.md")+".", "small")
     p("Official final evaluation", "h")
     p("The v2 release fixes 433 investors who bought an eligible asset in June-August 2021 and at least three "
       "distinct eligible assets during 1 September-30 October 2021. All 433 have future targets, so the primary "
@@ -153,7 +160,7 @@ def build(commit, dev_commit, out, review_source):
       "At 80% power and nominal two-sided 5% alpha, the approximate minimum detectable effect (MDE) equals "
       "2.80 times the paired all-user standard error, conditional on the fitted ensembles.", "small")
     p("Stronger text controls inside the same reranker", "h")
-    p("After review, five representations filled the same three feature positions. MiniLM uses the same asset "
+    p("After the first review, five representations filled the same three feature positions. MiniLM uses the same asset "
       "descriptions. BM25 substitutes lexical relevance for cosine in the profile, rank and maximum.", "small")
     arm_labels = {"qwen":"Qwen last (cached)", "tfidf":"Character TF-IDF", "mean":"Qwen mean",
                   "minilm":"MiniLM", "bm25":"BM25"}
@@ -199,7 +206,7 @@ def build(commit, dev_commit, out, review_source):
     p("On identical June shortlists, all-user nDCG was 0.0804 for user neighbours, 0.0785 for implicit ALS, "
       "0.0752 for personalised PageRank, 0.0544 for co-purchase rules and 0.0913 for the complete ranker. "
       "We scored 1,697 buyers and counted the other 8,268 investors as zeros.")
-    p("Our post-review retrieval check added ten unseen assets outside each existing shortlist. The table counts "
+    p("After the first review, we added ten unseen assets outside each existing shortlist. The table counts "
       "additional first-time targets reached. An increase in coverage still requires an end-to-end ordering test.")
     ret = load(OLD / "post_review/retrieval_check.json")["windows"]
     table(["Window","Base hits / targets","Popularity","Word TF-IDF","Char TF-IDF","Qwen"],
@@ -229,7 +236,7 @@ def build(commit, dev_commit, out, review_source):
       "strictly pre-cutoff feature rows and zero new checkpoint fitting. To establish prospective validity, freeze "
       "both rankers and the investor roster before transactions accrue, then evaluate the next complete 60-day window.")
     story.append(PageBreak())
-    p("Development tests prompted by the workshop review", "title")
+    p("Development tests prompted by the first review", "title")
     checks = load(HERE / "review_checks.json")
     adapters = load(HERE / "adapter_sensitivity.json")["windows"]
     p("Can another text method rank first-time purchases?", "h")
@@ -306,12 +313,12 @@ def build(commit, dev_commit, out, review_source):
       +link("Anna’s code and evidence",root+"/cohorts/README.md")+".")
     p("Review and AI disclosure", "h")
     p("Claude and Codex assisted with implementation, verification and drafting. Codex ran the later development "
-      "checks and a separate agent audited their design. The single Stanford workshop review covers the "
-      +link("original manuscript",ORIGINAL)+". It included the June multi-seed ablation and the 24-step adapter "
-      "in June and August. The August matched text comparison, retrieval checks, 433-user evaluation and "
-      "additional sensitivity tests followed it.", "small")
-    if review_source:
-        p(link("Open the original Stanford review",review_url(review_source))+
+      "checks and a separate agent audited their design. After the first review, we added the August matched "
+      "comparison, retrieval checks and 433-user evaluation. The Stanford AI reviewer recommended workshop "
+      "acceptance for the "+link("revised manuscript", REVISED)+". This final version clarifies tokenization "
+      "and multiple comparisons and reports buyer-only estimates and minimum detectable effects.", "small")
+    if selected_review:
+        p(link("Open the Stanford AI review of the revised paper", selected_review)+
           " &nbsp;|&nbsp; Target venue: Other - Recommender Systems Workshop", "small")
     p("References", "h")
     for label,url in [
@@ -344,6 +351,6 @@ if __name__ == "__main__":
     parser.add_argument("--experiment-commit",required=True)
     parser.add_argument("--development-commit",required=True)
     parser.add_argument("--out",type=Path,required=True)
-    parser.add_argument("--review-source",type=Path,help="Review-linked PDF for the private course copy")
+    parser.add_argument("--review-source",type=Path,help="Private .txt URL or linked PDF for the review of the revised paper")
     args = parser.parse_args()
     build(args.experiment_commit, args.development_commit, args.out, args.review_source)

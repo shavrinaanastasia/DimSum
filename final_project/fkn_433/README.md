@@ -24,7 +24,7 @@ The generator reuses the [development-selected three-seed LambdaRank ensemble](.
 
 ## Evaluation and interpretation
 
-The Stanford review’s Questions for Authors asks for a matched multi-seed reranking comparison. The first two development rows on page 2 of [the exact paper reviewed](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf) already compare Qwen (0.091469) with character TF-IDF (0.091583) under the same grouping, horizon, candidates, 357-tree budget and three seeds. The paired 95% interval for the difference was −0.000594 to +0.000349. The August replication and retrieval checks followed that single review.
+The first Stanford AI review asked for a matched multi-seed reranking comparison. The first two development rows on page 2 of [the exact paper reviewed](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf) already compare Qwen (0.091469) with character TF-IDF (0.091583) under the same grouping, horizon, candidates, 357-tree budget and three seeds. The paired 95% interval for the difference was −0.000594 to +0.000349. We added the August replication and retrieval checks after the first review. The second Stanford AI review recommended workshop acceptance for the [revised manuscript](https://github.com/shavrinaanastasia/DimSum/blob/b06b3205960f360fef461892e1bd162dd5f4bca2/final_project/fkn_433/DimSum_FKN_final_433.pdf). The course PDF links to that review on pages 1 and 5.
 
 The generator stops if the Qwen features are missing or nonfinite, or if a ranking fails validation. A second run reproduced the team and control files byte for byte.
 
