@@ -8,7 +8,7 @@ Team project for the LLM4Rec course (HSE University, 2026), built on the public 
 
 The frozen team method scored **0.0733682821668129** in all-user nDCG@10 across the 500 investors in the 27 November FKN feedback package. The [release hashes, frozen predictions and reproduction instructions](final_project/fkn/README.md) identify the exact sample behind this result. [Anna's cohort and cold-start analysis](cohorts/README.md) and [the fine-tuning results](final_project/fkn_lora_dev.json) report separate experiments.
 
-The team paper asks whether frozen Qwen improves on character TF-IDF when both encode the same asset descriptions for a purchase-history reranker. The matched June difference was −0.000114 and its 95% interval included zero. The [original reviewed paper](final_project/fkn/DimSum_FKN_paper.pdf) and [independent audit](final_project/fkn/AUDIT.md) document the comparison and prior exposure to the benchmark period.
+[The team paper](final_project/fkn_433/DimSum_FKN_final_433.pdf) asks how sensitive a hybrid purchase-history ranker is to the way it represents asset text. Changing character TF-IDF to frozen Qwen moved all-user nDCG@10 by −0.000114 in June and −0.000052 in August. Both paired intervals include zero. In a [matched first-time purchase test](final_project/fkn_433/transfer.json), fine-tuning helped standalone ranking more than it helped the fixed hybrid in both months. [Defence materials](final_project/fkn_433/defence/)
 
 The [author revision](final_project/fkn/DimSum_FKN_author_revision.pdf) adds a matched August reranking check and two historical retrieval tests. The [code, commands and results](final_project/fkn/post_review/README.md) reproduce the new evidence on page 6.
 
