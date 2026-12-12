@@ -1,6 +1,6 @@
 # Responses to the first Stanford workshop review
 
-This page answers the first Stanford AI review for *Other - Recommender Systems Workshop*. The first two June results below and the original rank-8 adapter experiment were already in the manuscript the reviewer read. The course PDF links to the second review, which recommended workshop acceptance for the [revised manuscript](https://github.com/shavrinaanastasia/DimSum/blob/b06b3205960f360fef461892e1bd162dd5f4bca2/final_project/fkn_433/DimSum_FKN_final_433.pdf). The later development experiments use historical purchases ending before 1 September 2021. [Original manuscript at the reviewed revision](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf)
+This page answers the first Stanford AI review for *Other - Recommender Systems Workshop*. The first two June results below and the original rank-8 adapter experiment were already in the manuscript the reviewer read. The second review recommended workshop acceptance for the [revised manuscript](https://github.com/shavrinaanastasia/DimSum/blob/b06b3205960f360fef461892e1bd162dd5f4bca2/final_project/fkn_433/DimSum_FKN_final_433.pdf). The later development experiments use historical purchases ending before 1 September 2021. [Original manuscript at the reviewed revision](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf)
 
 | Reviewer question | Evidence and scope |
 |---|---|
@@ -16,3 +16,7 @@ This page answers the first Stanford AI review for *Other - Recommender Systems 
 ### Official benchmark and historical exposure
 
 The first Stanford review referred to the 500-user feedback package, which had 71 buyers. The instructor subsequently designated a 433-user roster selected for future purchases. The frozen team method scored 0.5484578383108775 on that release. Earlier course work examined the same period and the inherited iALS grid included later outcomes; the paper reports those limits explicitly. The newer benchmark score measures the complete system on a different population and cannot establish the incremental value of the text encoder. [Official evaluator results](results.json)
+
+### Matched follow-up on first-time purchases
+
+The revised paper keeps the original character TF-IDF versus frozen Qwen comparison inside a learned ranker. A subsequent [matched transfer test](transfer.json) also measures the adaptation effect on the same first-time buyers, candidates and labels in standalone and hybrid scoring. The estimated hybrid gain minus standalone gain was −0.0382 in June and −0.0222 in August. Both adjusted intervals excluded zero. [Method and interpretation](README.md) include the distinction between a fixed hybrid and refitting after adaptation. The course PDF links to the earlier workshop assessment and identifies the transfer analysis as a subsequent experiment. The no-venue request for the new manuscript returned a classification error, so there is no new review to cite.

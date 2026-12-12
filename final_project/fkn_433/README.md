@@ -2,6 +2,29 @@
 
 The FKN assignment designates `FAR_Trans_GSB_FKN_Final_433_v2.zip`. [The team CSV](predictions.csv) scored **0.5484578383108775** on the official evaluator. It contains one method and 4,330 rows. All 433 investors had at least three eligible evaluation purchases, so the all-user and nonempty means coincide. The target covers 1 September through 30 October 2021 inclusive. FKN standings are calculated separately from GSB.
 
+## How sensitive is a hybrid purchase-history ranker to the way it represents asset text?
+
+For investors with prior purchases we vary the encoding of asset descriptions while keeping retrieval, initial order and training conditions fixed. The [matched refits](../fkn/post_review/temporal_check.json) estimate the all-user change in nDCG@10 from character TF-IDF to frozen Qwen at −0.000114 in June and −0.000052 in August. Both paired 95% intervals include zero. Our recommendation for new deployments is to establish a character TF-IDF reference before funding encoder refreshes.
+
+[Team paper](DimSum_FKN_final_433.pdf) · [Defence slides](defence/DimSum_FKN_defence.pptx) · [Speaker notes](defence/DimSum_speaker_notes.pdf) · [Anna’s cohort analysis](../../cohorts/README.md)
+
+### Does a standalone gain carry into a fixed hybrid?
+
+This exploratory follow-up uses previously examined development windows. The [script](transfer.py) scores the same ordered shortlist of previously unbought assets for every condition. A warm investor enters this analysis if they buy at least one asset new to them in the label window. All distinct first-time purchases enter ideal DCG, including those outside the shortlist. We compare frozen Qwen with the archived rank-8, 24-step LoRA adapter trained on four pre-June snapshots. The standalone method uses decayed profile cosine. The hybrid updates all three text features while retaining its fitted trees. The primary experiment above instead refits the ranker for each representation.
+
+| Development window | Buyers | Standalone change | Hybrid change | Hybrid change minus standalone change, adjusted interval |
+|---|---:|---:|---:|---:|
+| June, 60 days | 844 | +0.0322 | −0.0060 | −0.0382 [−0.0555, −0.0209] |
+| August, 31 days | 452 | +0.0218 | −0.0005 | −0.0222 [−0.0411, −0.0040] |
+
+Each window uses 20,000 paired investor resamples of all four scores together. Intervals use Bonferroni correction across both changes and their difference in both months. The [full results](transfer.json) include score levels, intervals, ordered candidate hashes and the adapter digest. The standalone improvement was larger in both months. Both hybrid intervals include zero. The result is conditional on the fitted trees, which may need recalibration after adaptation.
+
+After building the activation cache with `fkn_lora_cache.py` as described below, use the same environment and run this command from the repository root.
+
+```powershell
+python -B final_project/fkn_433/transfer.py --data-dir data/FAR-Trans --frame-cache final_project/local/fkn --activations final_project/local/fkn_lora/activations.npz --out final_project/local/transfer_check.json
+```
+
 ## Reproduce the final run
 
 The [final paper](DimSum_FKN_final_433.pdf) links to the [exact official-run commit](https://github.com/shavrinaanastasia/DimSum/commit/aaee8ea3812c14c5e1303c246f03449a60453091) and [later development checks](https://github.com/shavrinaanastasia/DimSum/commit/8e46e0ae165eeb9bb455238ffda478e128815940). To regenerate the public paper with ReportLab installed, run `python final_project/fkn_433/make_paper.py --experiment-commit aaee8ea3812c14c5e1303c246f03449a60453091 --development-commit 8e46e0ae165eeb9bb455238ffda478e128815940 --out final_project/fkn_433/DimSum_FKN_final_433.pdf`.
@@ -24,7 +47,7 @@ The generator reuses the [development-selected three-seed LambdaRank ensemble](.
 
 ## Evaluation and interpretation
 
-The first Stanford AI review asked for a matched multi-seed reranking comparison. The first two development rows on page 2 of [the exact paper reviewed](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf) already compare Qwen (0.091469) with character TF-IDF (0.091583) under the same grouping, horizon, candidates, 357-tree budget and three seeds. The paired 95% interval for the difference was −0.000594 to +0.000349. We added the August replication and retrieval checks after the first review. The second Stanford AI review recommended workshop acceptance for the [revised manuscript](https://github.com/shavrinaanastasia/DimSum/blob/b06b3205960f360fef461892e1bd162dd5f4bca2/final_project/fkn_433/DimSum_FKN_final_433.pdf). The course PDF links to that review on pages 1 and 5.
+The first Stanford AI review asked for a matched multi-seed reranking comparison. The first two development rows on page 2 of [the exact paper reviewed](https://github.com/shavrinaanastasia/DimSum/blob/fa27f789a5fa579d3167ce1337a94f711a48f4b5/final_project/fkn/DimSum_FKN_paper.pdf) already compare Qwen (0.091469) with character TF-IDF (0.091583) under the same grouping, horizon, candidates, 357-tree budget and three seeds. The paired 95% interval for the difference was −0.000594 to +0.000349. We added the August replication and retrieval checks after the first review. The second Stanford AI review recommended workshop acceptance for the [revised manuscript](https://github.com/shavrinaanastasia/DimSum/blob/b06b3205960f360fef461892e1bd162dd5f4bca2/final_project/fkn_433/DimSum_FKN_final_433.pdf). The course PDF links privately to that earlier assessment and identifies the additional transfer analysis. PaperReview.ai returned a document classification error on the new submission with the venue field blank.
 
 The generator stops if the Qwen features are missing or nonfinite, or if a ranking fails validation. A second run reproduced the team and control files byte for byte.
 
