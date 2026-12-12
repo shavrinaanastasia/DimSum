@@ -1,0 +1,92 @@
+{
+  "analysis": "exploratory, fixed LambdaRank, first purchases only",
+  "adapter_sha256": "f21cf9290ada753d0789ab9a5dc4d8213ce166995d34e1731690bdcd7ad4b60d",
+  "steps": 24,
+  "rank": 8,
+  "paired_resamples": 20000,
+  "seed": 42,
+  "familywise_alpha": 0.05,
+  "bonferroni_contrasts": 6,
+  "windows": {
+    "2021-06-01": {
+      "end_exclusive": "2021-07-31",
+      "investors": 844,
+      "targets": 1521,
+      "candidate_rows": 72374,
+      "ordered_candidate_sha256": "55678bb5eceb569b56629e231416809799939cf3aec26d57313879e0a607d03a",
+      "ndcg_at_10": {
+        "frozen": {
+          "standalone": 0.1496853588709656,
+          "hybrid": 0.26248347915239584
+        },
+        "adapted": {
+          "standalone": 0.18187846852958942,
+          "hybrid": 0.2564667090139923
+        }
+      },
+      "paired": {
+        "standalone": {
+          "change": 0.03219310965862386,
+          "adjusted_ci": [
+            0.016787877243071174,
+            0.048166394001158436
+          ]
+        },
+        "hybrid": {
+          "change": -0.0060167701384035216,
+          "adjusted_ci": [
+            -0.013168827393233664,
+            0.0012611138674387713
+          ]
+        },
+        "hybrid_minus_standalone": {
+          "change": -0.03820987979702738,
+          "adjusted_ci": [
+            -0.05548976357742997,
+            -0.020930717718810717
+          ]
+        }
+      }
+    },
+    "2021-08-01": {
+      "end_exclusive": "2021-09-01",
+      "investors": 452,
+      "targets": 748,
+      "candidate_rows": 36194,
+      "ordered_candidate_sha256": "3a8a58a7b03ba56306c673ea26e8cd5889f111949744b83d4a1d363709264d87",
+      "ndcg_at_10": {
+        "frozen": {
+          "standalone": 0.10396748414140562,
+          "hybrid": 0.1936846764227134
+        },
+        "adapted": {
+          "standalone": 0.12573130508880892,
+          "hybrid": 0.19320163626825754
+        }
+      },
+      "paired": {
+        "standalone": {
+          "change": 0.021763820947403312,
+          "adjusted_ci": [
+            0.008265489089868617,
+            0.03648810266416017
+          ]
+        },
+        "hybrid": {
+          "change": -0.0004830401544558389,
+          "adjusted_ci": [
+            -0.011580307597143711,
+            0.010614055072472952
+          ]
+        },
+        "hybrid_minus_standalone": {
+          "change": -0.022246861101859156,
+          "adjusted_ci": [
+            -0.04112972820173617,
+            -0.004047521505506427
+          ]
+        }
+      }
+    }
+  }
+}
