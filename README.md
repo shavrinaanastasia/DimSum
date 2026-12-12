@@ -4,13 +4,11 @@ Team project for the LLM4Rec course (HSE University, 2026), built on the public 
 
 ## FKN final project
 
-**Official 433-user final.** DimSum scored **0.5484578383108775**, versus **0.5017324973355878** for Latest Buy. Use the [official hand-in, evaluation and reproduction commands](final_project/fkn_433/README.md). The November results below document the earlier feedback activity.
+**Official 433-investor result, corrected release.** DimSum scored **0.5492708710366201** in mean nDCG@10. Latest Buy scored **0.5017324973355878**. Use the [paper](final_project/fkn_433/DimSum_FKN_final_433.pdf), [run commands and submission files](final_project/fkn_433/README.md) and [defence slides and notes](final_project/fkn_433/defence/).
 
-The frozen team method scored **0.0733682821668129** in all-user nDCG@10 across the 500 investors in the 27 November FKN feedback package. The [release hashes, frozen predictions and reproduction instructions](final_project/fkn/README.md) identify the exact sample behind this result. [Anna's cohort and cold-start analysis](cohorts/README.md) and [the fine-tuning results](final_project/fkn_lora_dev.json) report separate experiments.
+The team measured the effect of replacing character TF-IDF with frozen Qwen on identical ordered shortlists. Mean changes were -0.000152 in June and -0.00000030 in August. Both paired intervals include zero. Our [follow-up](final_project/fkn_433/audit/diagnostics.json) tests whether the effect of adapting the encoder changes when a fixed downstream ranker consumes its scores. We also tested a monotone calibration of two absolute similarity features.
 
-[The team paper](final_project/fkn_433/DimSum_FKN_final_433.pdf) asks how sensitive a hybrid purchase-history ranker is to the way it represents asset text. Changing character TF-IDF to frozen Qwen moved all-user nDCG@10 by −0.000114 in June and −0.000052 in August. Both paired intervals include zero. In a [matched first-time purchase test](final_project/fkn_433/transfer.json), fine-tuning helped standalone ranking more than it helped the fixed hybrid in both months. [Defence materials](final_project/fkn_433/defence/)
-
-The [author revision](final_project/fkn/DimSum_FKN_author_revision.pdf) adds a matched August reranking check and two historical retrieval tests. The [code, commands and results](final_project/fkn/post_review/README.md) reproduce the new evidence on page 6.
+We rebuilt the historical inputs and replaced the inherited iALS and stopping choices under a [documented correction rule](final_project/fkn_433/audit/PROTOCOL.md). Earlier official scores were already known. The November roster, the original 433 experiment and the individual homework experiments below are historical. [Anna’s cohort and replication evidence](cohorts/README.md) describes her separate experiments.
 
 ## Team and original investor-compression questions
 

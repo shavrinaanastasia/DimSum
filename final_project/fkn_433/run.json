@@ -1,19 +1,21 @@
 {
   "protocol_sha256": "6bd2b7ef52c4e213f82537c73247e8d920ffcaa8430bff7153015ec23ea764a9",
   "users_sha256": "eaf915bb84a1c9753164745544a62c3e555fbf45f992a9d002f6b4e84a8a000a",
-  "predictions_sha256": "207f80353325d87f59abb35823edd09fed6804ff334d71e45c67582540a4c008",
+  "predictions_sha256": "bdd5ec6b244adcc50150e58be743955def2600ecbb27ed1907c75bfa687d62aa",
+  "control_sha256": "af724afea34dfc84d97389cfc85a4848b0896b8ae1a34240f420069b54504b46",
   "users": 433,
   "rows": 4330,
-  "candidate_rows": 37206,
+  "candidate_rows": 37105,
   "minimum_candidates": 68,
-  "generation_seconds": 29.528848400048446,
+  "generation_seconds": 34.049538699997356,
   "checkpoint_training_seconds_this_run": 0,
   "invalid_outputs": 0,
   "fallbacks": 0,
+  "rows_with_missing_inputs": 33246,
   "checkpoints": {
-    "asset_emb.pkl": "a9228a503afad42108bc2ea3396d8f53c305b5a91373bb91f6a5bdac57dcc86d",
-    "incumbent-0.txt": "1946d3afe0adcf8a99e8c5d3e254f6d9aba3f0f3b4a5b9ae9b04f09122c28cd4",
-    "incumbent-1.txt": "c3d7c3e98f10e8a3cbe62bcd6febc35999a983b9f1f5daf69f64cdc0889d06db",
-    "incumbent-2.txt": "b7ec2ae7648fe4970e5ec5d8a9f6cc707b8827ea3e5f8c17b7ca2278195432ed"
+    "qwen-0.txt": "b86678e4084a4d13f5c14b3ced2658f44ed7720ee763cafd9196446cffaeeeaf",
+    "qwen-1.txt": "40fadf242ed932ea335a1dff113061cd1dda50237706b411ffece84ee1e5445f",
+    "qwen-2.txt": "aa839f4502c9dc54b00419cc14f02bc291faa3156fe8d2c718053f9ac79375af",
+    "asset_emb.pkl": "a9228a503afad42108bc2ea3396d8f53c305b5a91373bb91f6a5bdac57dcc86d"
   }
 }

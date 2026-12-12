@@ -3,7 +3,7 @@
     "DimSum": {
       "method": "DimSum",
       "protocol_sha256": "6bd2b7ef52c4e213f82537c73247e8d920ffcaa8430bff7153015ec23ea764a9",
-      "predictions_sha256": "207f80353325d87f59abb35823edd09fed6804ff334d71e45c67582540a4c008",
+      "predictions_sha256": "bdd5ec6b244adcc50150e58be743955def2600ecbb27ed1907c75bfa687d62aa",
       "excluded_rows": {
         "reconstructed_initial_position_rows": 38019
       },
@@ -11,14 +11,14 @@
         "users": 433,
         "nonempty_truth_users": 433,
         "empty_truth_users": 0,
-        "ndcg_at_10": 0.5484578383108775,
-        "ndcg_at_10_nonempty": 0.5484578383108775
+        "ndcg_at_10": 0.5492708710366201,
+        "ndcg_at_10_nonempty": 0.5492708710366201
       }
     },
     "candidate_order": {
       "method": "candidate_order",
       "protocol_sha256": "6bd2b7ef52c4e213f82537c73247e8d920ffcaa8430bff7153015ec23ea764a9",
-      "predictions_sha256": "706e33e48ce73c8e2d9b7150a0b8fc5595ce97ab3f61db320bdf9fe6b1c25014",
+      "predictions_sha256": "af724afea34dfc84d97389cfc85a4848b0896b8ae1a34240f420069b54504b46",
       "excluded_rows": {
         "reconstructed_initial_position_rows": 38019
       },
@@ -26,8 +26,8 @@
         "users": 433,
         "nonempty_truth_users": 433,
         "empty_truth_users": 0,
-        "ndcg_at_10": 0.04270352616050132,
-        "ndcg_at_10_nonempty": 0.04270352616050132
+        "ndcg_at_10": 0.04064793767189901,
+        "ndcg_at_10_nonempty": 0.04064793767189901
       }
     }
   },
@@ -77,34 +77,34 @@
   },
   "paired_team_minus": {
     "latest_buy": {
-      "difference": 0.04672534097529025,
+      "difference": 0.0475383737010325,
       "ci": [
-        0.03327300298083163,
-        0.060975168086779545
+        0.0339471053670771,
+        0.06168638329721888
       ],
-      "better": 225,
-      "worse": 130,
-      "tied": 78
+      "better": 234,
+      "worse": 126,
+      "tied": 73
     },
     "llmrec_encoder": {
-      "difference": 0.19476127238417823,
+      "difference": 0.1955743051099205,
       "ci": [
-        0.17582468511990754,
-        0.21373146194691234
+        0.17624555716315587,
+        0.21493187676537773
       ],
-      "better": 346,
-      "worse": 49,
-      "tied": 38
+      "better": 348,
+      "worse": 52,
+      "tied": 33
     },
     "candidate_order": {
-      "difference": 0.5057543121503767,
+      "difference": 0.5086229333647212,
       "ci": [
-        0.476872722280446,
-        0.534331334345117
+        0.4794306942506415,
+        0.5371034778184975
       ],
-      "better": 398,
+      "better": 403,
       "worse": 14,
-      "tied": 21
+      "tied": 16
     }
   }
 }

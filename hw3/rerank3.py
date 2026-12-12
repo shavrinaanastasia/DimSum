@@ -219,9 +219,9 @@ def add_investor_llm(df, sg, cutoff, k=50):
 
 
 # ----------------------------------------------------------------------------- frames
-def build_frame(d, cutoff, end, users_fn, inv_emb_cutoff=None):
+def build_frame(d, cutoff, end, users_fn, inv_emb_cutoff=None, *, mf_alpha=10.0, mf_iters=12):
     sp = make_split(d, cutoff, end)
-    sg = Signals(sp, customers=d['customers'])
+    sg = Signals(sp, customers=d['customers'], mf_alpha=mf_alpha, mf_iters=mf_iters)
     users = users_fn(sp, sg)
     bknn = sg.userknn(sg.Xd365, users, k=50)
     df = feature_frame(sg, users, candidates(sg, users, bknn, n=50), {'uknn': bknn})

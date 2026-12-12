@@ -1,0 +1,213 @@
+{
+  "calibration": {
+    "as_of": "2021-05-31",
+    "users": 10449,
+    "unseen_rows": 7976399,
+    "quantiles": 1001
+  },
+  "training_counts": {
+    "2020-10-01": 672,
+    "2020-12-01": 1204,
+    "2021-02-01": 652,
+    "2021-04-01": 1131
+  },
+  "adapter_fit_seconds": 11.42685419999907,
+  "training_steps": 24,
+  "seed": 42,
+  "rank": 8,
+  "vector_digest": "0c3bd38d6253d70ff00f453f2fa38f75c383289e10a6285d34c5396e0d424fab",
+  "draws": 20000,
+  "bonferroni_contrasts": 10,
+  "windows": {
+    "2021-06-01": {
+      "short_history": {
+        "n": 3433,
+        "mean": -0.000295400077643424,
+        "interval": [
+          -0.0011462682980758635,
+          0.0005472331222066076
+        ]
+      },
+      "counts_target_retrieved_hit": {
+        "repeat": [
+          2605,
+          2605,
+          2180
+        ],
+        "first": [
+          1521,
+          1210,
+          285
+        ]
+      },
+      "example": {
+        "asset": "GRS088003017",
+        "rank": 48,
+        "candidates": 74,
+        "history": 6,
+        "targets": 1
+      },
+      "users": 844,
+      "rows": 72516,
+      "ordered_candidates": "426c72520cf24c75e04eee28d8b84517821046d742497ed7a5747effc283eece",
+      "attribution": {
+        "rows": 4096,
+        "sample_hash": "e1b52b0ce153f42b248dd3c5ca252db8ef65de35ddb3400064db5824c3e66a09",
+        "text_fraction": 0.036386097407687654,
+        "mf_fraction": 0.004187570357655703
+      },
+      "scores": {
+        "frozen": {
+          "hybrid": 0.2609123470710173,
+          "below_share": 0.002468420762314524,
+          "same_bin": 0,
+          "standalone": 0.1491065461477177
+        },
+        "adapted": {
+          "hybrid": 0.259573429870893,
+          "below_share": 0.9752468420762315,
+          "same_bin": 133,
+          "standalone": 0.17870624749621514
+        },
+        "calibrated": {
+          "hybrid": 0.2586819769199575,
+          "below_share": 0.0013238457719675658,
+          "same_bin": 0
+        }
+      },
+      "effects": {
+        "standalone": {
+          "delta": 0.02959970134849745,
+          "adjusted_ci": [
+            0.015692319614297377,
+            0.04407180374044047
+          ]
+        },
+        "hybrid": {
+          "delta": -0.0013389172001243225,
+          "adjusted_ci": [
+            -0.0085949915965079,
+            0.005666276172404581
+          ]
+        },
+        "transfer": {
+          "delta": -0.030938618548621767,
+          "adjusted_ci": [
+            -0.04834713070786335,
+            -0.013951278998352832
+          ]
+        },
+        "calibrated_vs_adapted": {
+          "delta": -0.0008914529509354958,
+          "adjusted_ci": [
+            -0.007477052336946471,
+            0.005844906860870613
+          ]
+        },
+        "calibrated_vs_frozen": {
+          "delta": -0.0022303701510598176,
+          "adjusted_ci": [
+            -0.007221526709445042,
+            0.0025565129657707355
+          ]
+        }
+      }
+    },
+    "2021-08-01": {
+      "short_history": {
+        "n": 4239,
+        "mean": -9.34720369506075e-05,
+        "interval": [
+          -0.0005510252662546552,
+          0.00035502328658808025
+        ]
+      },
+      "counts_target_retrieved_hit": {
+        "repeat": [
+          1381,
+          1381,
+          1123
+        ],
+        "first": [
+          748,
+          574,
+          87
+        ]
+      },
+      "example": {
+        "asset": "GRS084003011",
+        "rank": 42,
+        "candidates": 127,
+        "history": 6,
+        "targets": 1
+      },
+      "users": 452,
+      "rows": 36059,
+      "ordered_candidates": "8636c48a37fdfb2b6d0d58a38d4f5413ca020fe6546dd4e2b33a1c939d44ec71",
+      "attribution": {
+        "rows": 4096,
+        "sample_hash": "f17bfd0431a31948483f647ea65359f7c0ce847d34d9631476a0e546528991ff",
+        "text_fraction": 0.0373964332980177,
+        "mf_fraction": 0.0040998973295790515
+      },
+      "scores": {
+        "frozen": {
+          "hybrid": 0.18174693414293705,
+          "below_share": 0.0016916719820294517,
+          "same_bin": 0,
+          "standalone": 0.10152776582948651
+        },
+        "adapted": {
+          "hybrid": 0.18260089611824482,
+          "below_share": 0.9733215008735683,
+          "same_bin": 73,
+          "standalone": 0.12393798077433973
+        },
+        "calibrated": {
+          "hybrid": 0.18126444072119902,
+          "below_share": 0.0011370254305443856,
+          "same_bin": 0
+        }
+      },
+      "effects": {
+        "standalone": {
+          "delta": 0.02241021494485323,
+          "adjusted_ci": [
+            0.008469494543892788,
+            0.03814216617568903
+          ]
+        },
+        "hybrid": {
+          "delta": 0.0008539619753077534,
+          "adjusted_ci": [
+            -0.007204943854479303,
+            0.009437728558021134
+          ]
+        },
+        "transfer": {
+          "delta": -0.02155625296954548,
+          "adjusted_ci": [
+            -0.03958868582905326,
+            -0.00453565008042593
+          ]
+        },
+        "calibrated_vs_adapted": {
+          "delta": -0.0013364553970457885,
+          "adjusted_ci": [
+            -0.008853314861968812,
+            0.005676112082310133
+          ]
+        },
+        "calibrated_vs_frozen": {
+          "delta": -0.0004824934217380344,
+          "adjusted_ci": [
+            -0.007120717320120293,
+            0.0063012363244773165
+          ]
+        }
+      }
+    }
+  },
+  "n_thresholds": 490,
+  "min_threshold": 0.8832530677318574
+}

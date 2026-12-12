@@ -1,0 +1,97 @@
+{
+  "as_of": "2021-05-31",
+  "users": 10449,
+  "unseen_rows": 7976399,
+  "quantiles": 1001,
+  "profile_splits": 633,
+  "minimum": 0.8834491968154908,
+  "paired_draws": 20000,
+  "contrasts": 4,
+  "alpha": 0.05,
+  "windows": {
+    "2021-06-01": {
+      "candidates": "55678bb5eceb569b56629e231416809799939cf3aec26d57313879e0a607d03a",
+      "rows": 72374,
+      "users": 844,
+      "stats": {
+        "frozen": {
+          "ndcg": 0.26248347915239584,
+          "median": 0.9544618129730225,
+          "below_all": 188,
+          "below_all_share": 0.0025976179290905575,
+          "users_same_bin": 0
+        },
+        "adapted": {
+          "ndcg": 0.2564667090139923,
+          "median": 0.768740177154541,
+          "below_all": 70035,
+          "below_all_share": 0.9676817641694532,
+          "users_same_bin": 117
+        },
+        "calibrated": {
+          "ndcg": 0.2603461400248374,
+          "median": 0.9589126110076904,
+          "below_all": 240,
+          "below_all_share": 0.00331610799458369,
+          "users_same_bin": 0
+        }
+      },
+      "vs_adapted": {
+        "delta": 0.0038794310108451243,
+        "adjusted_ci": [
+          -0.0021298272739365847,
+          0.009812211512476379
+        ]
+      },
+      "vs_frozen": {
+        "delta": -0.0021373391275583955,
+        "adjusted_ci": [
+          -0.006667945877287684,
+          0.0024471829134855355
+        ]
+      }
+    },
+    "2021-08-01": {
+      "candidates": "3a8a58a7b03ba56306c673ea26e8cd5889f111949744b83d4a1d363709264d87",
+      "rows": 36194,
+      "users": 452,
+      "stats": {
+        "frozen": {
+          "ndcg": 0.1936846764227134,
+          "median": 0.9569780826568604,
+          "below_all": 68,
+          "below_all_share": 0.0018787644360943802,
+          "users_same_bin": 0
+        },
+        "adapted": {
+          "ndcg": 0.19320163626825754,
+          "median": 0.7811042070388794,
+          "below_all": 34942,
+          "below_all_share": 0.9654086312648505,
+          "users_same_bin": 66
+        },
+        "calibrated": {
+          "ndcg": 0.18876665030191853,
+          "median": 0.9608434438705444,
+          "below_all": 83,
+          "below_all_share": 0.0022931977675857878,
+          "users_same_bin": 0
+        }
+      },
+      "vs_adapted": {
+        "delta": -0.004434985966338996,
+        "adjusted_ci": [
+          -0.014911107530668136,
+          0.005938256504048402
+        ]
+      },
+      "vs_frozen": {
+        "delta": -0.004918026120794834,
+        "adjusted_ci": [
+          -0.010877958496769813,
+          0.0006466774489454727
+        ]
+      }
+    }
+  }
+}

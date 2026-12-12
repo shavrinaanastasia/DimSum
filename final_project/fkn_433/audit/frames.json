@@ -1,0 +1,188 @@
+{
+  "mf": {
+    "mf_alpha": 1.0,
+    "mf_iters": 10
+  },
+  "features": [
+    "n_buy",
+    "dec90",
+    "dec365",
+    "days_last",
+    "days_first",
+    "n_sell",
+    "net_buys",
+    "dec30",
+    "held",
+    "u_n_held",
+    "val_share",
+    "u_n",
+    "u_distinct",
+    "u_days_last",
+    "pop30",
+    "pop90",
+    "pop180",
+    "pop_all",
+    "trend",
+    "ret30",
+    "ret90",
+    "ret365",
+    "vol90",
+    "cbf",
+    "itemknn",
+    "ease",
+    "u_risk",
+    "u_cap",
+    "u_type",
+    "u_risk_pred",
+    "i_risk",
+    "risk_gap",
+    "pop_seg",
+    "itemknn_rank",
+    "ease_rank",
+    "mf",
+    "mf_rank",
+    "share_assetCategory",
+    "code_assetCategory",
+    "share_assetSubCategory",
+    "code_assetSubCategory",
+    "share_sector",
+    "code_sector",
+    "uknn",
+    "uknn_rank",
+    "gap_med",
+    "gap_cv",
+    "n_days",
+    "due",
+    "due_ratio",
+    "n30",
+    "n60",
+    "n180",
+    "last_year",
+    "sold_after",
+    "rec_rank",
+    "freq_rank",
+    "u_rebuy_rate",
+    "u_gap_med",
+    "u_n90",
+    "u_days_last_new",
+    "u_new_share180",
+    "a_llm_prof",
+    "a_llm_max",
+    "a_llm_prof_rank"
+  ],
+  "frames": {
+    "2021-05-01": {
+      "end_exclusive": "2021-05-31",
+      "buyer_count": 1637,
+      "rows": 157088,
+      "ordered_candidates": "c8a5762289fa2dfc1a1221ca72e872ad194d7e549fd8280e1fe375e32b88dbe6",
+      "file_sha256": "2fdb2cb7f786326e0fabbd40df844edc14fddf56d47bf839b66c4b8d41529d72",
+      "approved_profiles": 13433
+    },
+    "2021-04-01": {
+      "end_exclusive": "2021-05-01",
+      "buyer_count": 1709,
+      "rows": 164527,
+      "ordered_candidates": "15106af4250df61f1f07023b0bc58f17bc3311f2b5df8b736163a0156030be0a",
+      "file_sha256": "a524adc637a455381f8e5e888d5fdd94c74aa274f74027176c270e44a19c3253",
+      "approved_profiles": 13058
+    },
+    "2021-03-01": {
+      "end_exclusive": "2021-03-31",
+      "buyer_count": 1708,
+      "rows": 163909,
+      "ordered_candidates": "9d53a99166734feb9a64dd6c6976c33764e8be1cd85aa936c538974e202aa39b",
+      "file_sha256": "09a3b9fd9fbf2c42a1a83c2a78b83b515aa132a75d2edbe3d22eeed0025f3d97",
+      "approved_profiles": 11652
+    },
+    "2021-02-01": {
+      "end_exclusive": "2021-03-03",
+      "buyer_count": 1281,
+      "rows": 118741,
+      "ordered_candidates": "340148aa9d26f6c536159c2e8607718b60a037b279443e94801792fc16576782",
+      "file_sha256": "d686f4e639161654fca3fa226d9b11135fe54ae6c2ae926430653e89006f8770",
+      "approved_profiles": 11409
+    },
+    "2021-01-01": {
+      "end_exclusive": "2021-01-31",
+      "buyer_count": 1532,
+      "rows": 147299,
+      "ordered_candidates": "6fadef2ae271091b0808b00f5ccfca5055fb923b7fec0889e7d8f7b136427e58",
+      "file_sha256": "f02b96004bbf68a5b068456ece2a0a3adcc5478247ce18e9633808ee3aedf35c",
+      "approved_profiles": 11184
+    },
+    "2020-12-01": {
+      "end_exclusive": "2020-12-31",
+      "buyer_count": 1639,
+      "rows": 161633,
+      "ordered_candidates": "732474e67d66ae7d0134f0985ede149bf1bde3a02b0c95b08ba280f8e7635fca",
+      "file_sha256": "d5597c9756142e91a96a3ac616a9904b8b83e9af38789515ff1fd4e5b780572f",
+      "approved_profiles": 10919
+    },
+    "2020-11-01": {
+      "end_exclusive": "2020-12-01",
+      "buyer_count": 1328,
+      "rows": 130701,
+      "ordered_candidates": "22369c8956d1987a5ba9658ab34927f409d3e4172a3699152791ce90863ff043",
+      "file_sha256": "37020a7482122b641337b58e53e5c0c75ac0a393454a8b8c4c43e5a54b935781",
+      "approved_profiles": 10737
+    },
+    "2020-10-01": {
+      "end_exclusive": "2020-10-31",
+      "buyer_count": 1484,
+      "rows": 148233,
+      "ordered_candidates": "f33d39465e139780e9f4f2c8fd2467e446ea3178b1096c9e41ace8847e3e9017",
+      "file_sha256": "00ca5f6f6af568e9233a3621b034966448322b0b58959d0613b4728943bfebe4",
+      "approved_profiles": 10398
+    },
+    "2020-09-01": {
+      "end_exclusive": "2020-10-01",
+      "buyer_count": 1133,
+      "rows": 110367,
+      "ordered_candidates": "c2a39c8e9c29db98807eeaf8aa8728fa4237daed6cf460df244215a05cba98b6",
+      "file_sha256": "c9940e863303f1f19c7dcd604dad6c6b5c5062cec4a1ffccb0dceb2afb38f2d2",
+      "approved_profiles": 10205
+    },
+    "2020-08-01": {
+      "end_exclusive": "2020-08-31",
+      "buyer_count": 809,
+      "rows": 77937,
+      "ordered_candidates": "7621f783c8986ff47129a46634d32da04c9b7894b1f4d65feb2db6b2260790c8",
+      "file_sha256": "fcc0d3e26f0a5275f7871ed0a1795890933d456104e7b7c51091925ec16ebcd2",
+      "approved_profiles": 10086
+    },
+    "2020-07-01": {
+      "end_exclusive": "2020-07-31",
+      "buyer_count": 1192,
+      "rows": 115972,
+      "ordered_candidates": "6cf3eb60a731c4dcf1b1ccab04d48f464020b1799d28c6804aff7452ab8f787b",
+      "file_sha256": "88eb9ab715a8915e2b8bf74cfd1f4033d82fc4fbd44305172dacf5899d298613",
+      "approved_profiles": 9775
+    },
+    "2020-06-01": {
+      "end_exclusive": "2020-07-01",
+      "buyer_count": 1296,
+      "rows": 126244,
+      "ordered_candidates": "9dfe87fb072e2ee83b3b8968f89669b6ae6edab6165cf3c7313e02e26945b81e",
+      "file_sha256": "fa2377407a6adc0d586ee6769a32660fe4d24cd6d7aee474f7375be47c290554",
+      "approved_profiles": 9435
+    },
+    "2021-06-01": {
+      "end_exclusive": "2021-07-31",
+      "buyer_count": 1697,
+      "rows": 163886,
+      "ordered_candidates": "e075bcdc15ed8f3cf1cc6f6aded4afff9c76fb9ba50c8ce39aeacf17fcef5a82",
+      "file_sha256": "b0b44c2a7097aa57fe6ea0ab5b6b38e6e36313f7f548ce46a709dd3da64c1a1e",
+      "approved_profiles": 13773
+    },
+    "2021-08-01": {
+      "end_exclusive": "2021-09-01",
+      "buyer_count": 939,
+      "rows": 87478,
+      "ordered_candidates": "1fed3ef1dd3232f35cc6daa0c557dec99fd59a545278372476077a4a32a2bb55",
+      "file_sha256": "ae6a7753a0aa9dd7e26d0f49bcf8c41ad3415d29a69af349070d43ae04ecbaca",
+      "approved_profiles": 15463
+    }
+  },
+  "elapsed_seconds": 586.8188286000004
+}

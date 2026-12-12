@@ -55,7 +55,7 @@ def _ord(v, m):
 
 class Signals:
     def __init__(self, sp: Split, ease_lambda: float = 200.0, customers: pd.DataFrame | None = None,
-                 mf: bool = True):
+                 mf: bool = True, mf_alpha: float = 10.0, mf_iters: int = 12):
         self.sp = sp
         t0, N = sp.cutoff, len(sp.items)
         buys = sp.past[sp.past.transactionType == 'Buy']
@@ -128,7 +128,7 @@ class Signals:
         # collaborative: implicit ALS on decayed purchase confidence
         self.mf = None
         if mf:
-            Pf, Qf = ials(self.B, 10 * np.log1p(self.Xd365 * 4))
+            Pf, Qf = ials(self.B, mf_alpha * np.log1p(self.Xd365 * 4), iters=mf_iters)
             self.mf = Pf @ Qf.T
 
         # investor profile at the cut-off and risk fit (suitability-style features)

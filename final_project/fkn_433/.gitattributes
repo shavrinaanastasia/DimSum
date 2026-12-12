@@ -1,2 +1,4 @@
 predictions.csv -text
 *.pdf binary
+audit/qwen-*.txt -text
+*.pptx binary
