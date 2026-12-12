@@ -1,8 +1,8 @@
 # Final benchmark development
 
-The [FKN submission](fkn/README.md) contains the selected model, official results and reproduction commands. The sections below document earlier development experiments. Their protocols and scores are historical.
+The [433-investor FKN submission](fkn_433/README.md) contains the selected model, official results and reproduction commands. The sections below document earlier development experiments. Their protocols and scores are historical.
 
-Run these commands from the repository root. The current adapter accepts the starter's shared eligible universe, explicit roster, and repeat-allowed Top-10 contract. Revisit the adapter when the instructor publishes the final contract.
+Run these commands from the repository root. The current adapter accepts the starter's shared eligible universe, explicit roster, and repeat-allowed Top-10 contract.
 
 ## Replay the June 2021 full-feature reference on the teaching sample
 
