@@ -1,8 +1,8 @@
-# DimSum · Corrected 433-investor FKN submission
+# Encoder Substitution and Adaptation in Hybrid Financial Recommendation
 
 **Official nDCG@10 = 0.5492708710366201.** The instructor's `FAR_Trans_GSB_FKN_Final_433_v2.zip` defines 433 investors, 785 eligible assets, the cutoff of 1 September 2021 and a 60-day window ending before 31 October 2021. Every investor has at least three eligible targets. The same investor may buy assets held previously. The all-user and nonempty means coincide.
 
-[Team paper](DimSum_FKN_final_433.pdf) · [Predictions](predictions.csv) · [Run record](run.json) · [Evaluator and paired results](results.json) · [Defence and speaker notes](defence/) · [Selected review response](STANFORD_RESPONSE.md)
+[Team paper](DimSum_FKN_final_433.pdf) · [Predictions](predictions.csv) · [Run record](run.json) · [Evaluator and paired results](results.json) · [Defence and speaker notes](defence/) · [Responses and version history](STANFORD_RESPONSE.md) · [IEEE source](paper/) · [New experiments](supplement/README.md)
 
 ## How sensitive is a hybrid purchase-history ranker to the way it represents asset text?
 
@@ -10,9 +10,33 @@ In [separately refitted LambdaRank models](audit/training.json), the mean differ
 
 The exploratory [first-purchase experiments](audit/diagnostics.json) compare standalone and hybrid rankings of exactly the same unseen assets. They test what a fixed tree ensemble can use from an adapted encoder. [The calibration diagnostic](audit/calibration.py) also replays the earlier study and maps adapted absolute similarity values to their frozen distributions using historical investor–asset pairs without evaluation-period labels.
 
+## Revision of 14 December
+
+The [ten-page manuscript reviewed on 14 December](paper/reviewed.pdf) precedes the [additional experiments](supplement/response/README.md). These include the date-specific validation, a compact sentence encoder on the corrected rows, top-ten crossings and a five-month chronological refit. The final paper includes these later results.
+
+The final report uses the same primary comparison and the corrected benchmark entry. The [revision record](STANFORD_RESPONSE.md) compares it with the specific 10 December manuscript that received the workshop recommendation. Only the LMS article includes the private review link.
+
+| Additional analysis | Evidence |
+|---|---|
+| Similar top-ten sets and different individual outcomes | [Table III and Figure 1](supplement/overlap.json) |
+| Refit with just the 62 shared features | [Table IV](supplement/ablation.json) |
+| Ten extra candidates per policy, scored by the fixed ranker | [Table VIII](supplement/retrieval.json) |
+| Group by investor and date | [Table V](supplement/review2/grouping.json) |
+| Refit on May labels after adaptation | [Table VII](supplement/review2/refit.json) |
+| Recovered targets and rank-ten deficits | [Table IX](supplement/review2/margins.json) |
+| Frequent June buyers and a timed refresh | [Five checks and reproduction commands](supplement/review2/README.md) |
+
+The five-signal retrieval policy recovered 87 additional June targets and 45 August targets. None reached a buyer's top ten under the existing trees. The [defence addendum](defence/Defence_update.md) explains how to discuss these results alongside the existing slides. The IEEE source in paper/ replaces the historical make_paper.py layout.
+
+The [experiment commit](https://github.com/shavrinaanastasia/DimSum/tree/003f86c0d687ef5a7b0a7c7a37f8d6092f7ca9b5/final_project/fkn_433) pins the benchmark code and predictions. The new development analyses ship with this revision. To check the aggregate files without raw data, run the following commands from the repository root.
+
+    python -B final_project/fkn_433/supplement/check_results.py
+    python -B final_project/fkn_433/supplement/review2/check_followup.py
+    python -B final_project/fkn_433/supplement/response/check_response.py
+
 ## Generate and verify the one submission
 
-Use a complete checkout at the experiment commit in the paper or the release commit listed in `repository.txt`. The current commands below supersede the archived `predict_433.py` and `verify_433.py` entry points. Run from the repository root with Python 3.11.9 on CPU. Extract the four source CSVs from [FAR-Trans](https://researchdata.gla.ac.uk/1658/) under `data/FAR-Trans/`. Extract the instructor archive so that `final_project/local/release/FAR_Trans_GSB_FKN_Final_433_v2/protocol.json` exists. The following PowerShell commands require no LLM inference or model download.
+Use the full team repository for these commands. The pinned experiment commit also supports the official replay. The current commands below supersede the archived `predict_433.py` and `verify_433.py` entry points. Run from the repository root with Python 3.11.9 on CPU. Extract the four source CSVs from [FAR-Trans](https://researchdata.gla.ac.uk/1658/) under `data/FAR-Trans/`. Extract the instructor archive so that `final_project/local/release/FAR_Trans_GSB_FKN_Final_433_v2/protocol.json` exists. The following PowerShell commands require no LLM inference or model download.
 
 ```powershell
 python -m pip install -r final_project/fkn/requirements.txt
@@ -50,7 +74,7 @@ python -B final_project/fkn_433/audit/verify.py --out final_project/local/refit_
 
 The Qwen/Qwen3.5-0.8B model and tokenizer revision is `2fc06364715b967f1860aea9cf38778875588b17`. The team asset cache at `final_project/fkn/checkpoints/asset_emb.pkl` is hash-checked. The embedding uses a three-line PromptEOL template with name, category, subcategory, sector and industry where available, FP32 left padding, a 128-token cap and the last non-padding hidden state. Character TF-IDF uses lowercased word-boundary character 3–5-grams, sublinear term frequency, smoothed IDF, minimum document frequency one and L2-normalized rows. Each catalogue uses only pre-cutoff rows.
 
-Every monthly window uses the union of past buys and the top 50 from user neighbours, item neighbours, EASE, iALS and 90-day popularity. The three text features are profile cosine with a 365-day half-life, its rank and maximum similarity to a different historical asset. In either arm 62 behavioural inputs remain fixed. Investors are grouped across months. The score is a sum over three deterministic, column-wise LightGBM fits with seeds 0, 1, 2. See [training](audit/training.json) for all parameters, separate fit times and single-seed means. The [frame manifest](audit/frames.json) records ordered candidate hashes. Serialized cache checksums protect each local run. Across machines use the ordered-candidate hashes to compare inputs. For development we only score rows with a future target and count every other roster member as zero. For official predictions all 433 lists are generated without loading future targets into the ranking frame.
+Every monthly window uses the union of past buys and the top 50 from user neighbours, item neighbours, EASE, iALS and 90-day popularity. The three text features are profile cosine with a 365-day half-life, its rank and maximum similarity to a different historical asset. In either arm 62 shared inputs remain fixed. Investors are grouped across months. The score is a sum over three deterministic, column-wise LightGBM fits with seeds 0, 1, 2. See [training](audit/training.json) for all parameters, separate fit times and single-seed means. The [frame manifest](audit/frames.json) records ordered candidate hashes. Serialized cache checksums protect each local run. Across machines use the ordered-candidate hashes to compare inputs. For development we only score rows with a future target and count every other roster member as zero. For official predictions all 433 lists are generated without loading future targets into the ranking frame.
 
 ## Reproduce the exploratory diagnostics
 
@@ -62,7 +86,6 @@ python -B final_project/fkn_433/audit/diagnostics.py --out final_project/local/r
 python -B final_project/fkn_433/audit/calibration.py --frame-cache final_project/local/legacy_calibration --out final_project/local/legacy_calibration.json
 ```
 
-The corrected LoRA fit uses one seed, 24 steps, rank 8 and eight negatives per positive. It updates the final decoder MLP down projection. For each of the two absolute similarities, the map pairs 1,001 equally spaced adapted quantiles with frozen quantiles over all unseen investor–asset pairs as of 31 May 2021. Interpolation is monotone and clipped to the endpoint values. The relative rank stays unchanged. All five contrasts in each of two windows share a familywise Bonferroni correction. These follow-ups use previously inspected windows, one adaptation seed and fixed trees. They do not measure performance after retraining the hybrid on adapted embeddings.
+The original corrected fixed-tree LoRA experiment uses one seed, 24 steps, rank 8 and eight negatives per positive. It updates the final decoder MLP down projection. For each of the two absolute similarities, the map pairs 1,001 equally spaced adapted quantiles with frozen quantiles over all unseen investor–asset pairs as of 31 May 2021. Interpolation is monotone and clipped to the endpoint values. The relative rank stays unchanged. All five contrasts in each of two windows share a familywise Bonferroni correction. These follow-ups use previously inspected windows, one adaptation seed and fixed trees. The separate [chronological refit](supplement/review2/refit.json) tests three adapter seeds with a downstream model fitted on May alone. Its seed 42 vector hash differs from the four-thread run. The two standalone gains agree within 1e-12 on both dates. No cause for the different vector hashes is assumed.
 
-The pre-correction reports and commands remain available at [the historical revision](https://github.com/shavrinaanastasia/DimSum/tree/b511b299fd54ffa01546df4531542a0d819aee64/final_project/fkn_433). Their training settings and scores belong to that revision. The private course PDF adds the earlier PaperReview.ai link. Tokens and student contact details are excluded from the public artifacts.
-
+The pre-correction reports and commands remain available at [the historical revision](https://github.com/shavrinaanastasia/DimSum/tree/b511b299fd54ffa01546df4531542a0d819aee64/final_project/fkn_433). Their training settings and scores belong to that revision. The private course PDF includes the PaperReview.ai link and version note. Tokens and student contact details are excluded from the public artifacts.

@@ -1,0 +1,25 @@
+{
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "threads": 2,
+  "seed": 42,
+  "assets": 767,
+  "distinct": 683,
+  "sample": 36,
+  "batch": 12,
+  "digest": "737e1f9da5a66d1be9cb97f02c4342363583befd9b582d05fc454451adc394df",
+  "model_setup": 32.99242640000011,
+  "tfidf_fit": 0.5473860999991302,
+  "lexical_seconds": [
+    0.015707200000179,
+    0.017187299999932293,
+    0.01072040000144625
+  ],
+  "qwen_seconds": [
+    31.05137249999825,
+    32.48687829999835,
+    31.12922050000634
+  ],
+  "min_cosine": 0.9999998807907104,
+  "lexical_dense_serialized_bytes": 1962816,
+  "qwen_dense_serialized_bytes": 147840
+}

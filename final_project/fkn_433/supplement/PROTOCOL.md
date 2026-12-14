@@ -1,0 +1,7 @@
+# Additional sensitivity analysis, 14 December 2026
+
+This descriptive extension follows the previous June and August results and the benchmark. It cannot change the frozen entry, the primary question, the 304-round budget or any parameter. It uses no September or October outcomes and makes no prospective claim.
+
+- Fit one additional version with the 62 inputs shared by both arms of the original refit. This removes the three asset representation inputs. Keep the categorical features, collaborative scores, feature sampling fraction, training groups, 12 training windows, seeds (0, 1, 2), 304 rounds and ordered candidates. Report both the June and August Qwen-minus-62 and TF-IDF-minus-62 contrasts on all development investors including zeros. Calculate simultaneous percentile bounds using 20,000 paired investor resamples (seed 42) and Bonferroni for these four comparisons. Removing columns changes which features a sampled tree considers. Interpret this as a model refit, not a pure deletion effect.
+- For the original 65-feature arms describe top-one and top-ten overlap and investor-level paired scores among all buyers. Separate repeat and first purchases by decomposing the original normalized gain with the full target denominator. Report both periods, gains and losses and all three matched seed contrasts. Do not select any seed, subgroup or model.
+- Treat the prior calibration experiment as a separate exploratory analysis. No pooling of overlapping investors across dates. No new recommendation generation on the official set.

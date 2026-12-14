@@ -1,0 +1,143 @@
+{
+  "columns": [
+    "n_buy",
+    "dec90",
+    "dec365",
+    "days_last",
+    "days_first",
+    "n_sell",
+    "net_buys",
+    "dec30",
+    "held",
+    "u_n_held",
+    "val_share",
+    "u_n",
+    "u_distinct",
+    "u_days_last",
+    "pop30",
+    "pop90",
+    "pop180",
+    "pop_all",
+    "trend",
+    "ret30",
+    "ret90",
+    "ret365",
+    "vol90",
+    "cbf",
+    "itemknn",
+    "ease",
+    "u_risk",
+    "u_cap",
+    "u_type",
+    "u_risk_pred",
+    "i_risk",
+    "risk_gap",
+    "pop_seg",
+    "itemknn_rank",
+    "ease_rank",
+    "mf",
+    "mf_rank",
+    "share_assetCategory",
+    "code_assetCategory",
+    "share_assetSubCategory",
+    "code_assetSubCategory",
+    "share_sector",
+    "code_sector",
+    "uknn",
+    "uknn_rank",
+    "gap_med",
+    "gap_cv",
+    "n_days",
+    "due",
+    "due_ratio",
+    "n30",
+    "n60",
+    "n180",
+    "last_year",
+    "sold_after",
+    "rec_rank",
+    "freq_rank",
+    "u_rebuy_rate",
+    "u_gap_med",
+    "u_n90",
+    "u_days_last_new",
+    "u_new_share180"
+  ],
+  "rounds": 304,
+  "rows": 1622651,
+  "seeds": [
+    {
+      "seed": 0,
+      "seconds": 128.85464669999783,
+      "model_digest": "63655326afae5f3f78a2ea3e5d41b11d7cdf173c628d14e8fbde42d53003980b",
+      "means": {
+        "2021-06-01": 0.09115058680521161,
+        "2021-08-01": 0.04086068481376955
+      }
+    },
+    {
+      "seed": 1,
+      "seconds": 107.17977850002353,
+      "model_digest": "4fd8f97d3e24033f2a8ab415f16d6ce4c02effff99344a402c5150ad42c2b4b9",
+      "means": {
+        "2021-06-01": 0.09109324508984697,
+        "2021-08-01": 0.04082872399506414
+      }
+    },
+    {
+      "seed": 2,
+      "seconds": 116.00950639997609,
+      "model_digest": "5f2d6690c1803f207ae28386478aa5bae319fd7d03edfe807f879144f6600d8e",
+      "means": {
+        "2021-06-01": 0.09092719818648652,
+        "2021-08-01": 0.04081938485375158
+      }
+    }
+  ],
+  "windows": {
+    "2021-06-01": {
+      "n": 9965,
+      "base": 0.09090276065286829,
+      "arms": {
+        "qwen": {
+          "mean": 0.09121965556599483,
+          "change": 0.0003168949131265426,
+          "adjusted_ci": [
+            -0.0002717426394493753,
+            0.0009281193029362675
+          ]
+        },
+        "tfidf": {
+          "mean": 0.09137136572159427,
+          "change": 0.00046860506872597687,
+          "adjusted_ci": [
+            -0.00023504185248243806,
+            0.0011927242116000075
+          ]
+        }
+      }
+    },
+    "2021-08-01": {
+      "n": 11217,
+      "base": 0.040734603266838865,
+      "arms": {
+        "qwen": {
+          "mean": 0.04082281993167782,
+          "change": 8.821666483895954e-05,
+          "adjusted_ci": [
+            -0.00027286053508759683,
+            0.0004549556797073616
+          ]
+        },
+        "tfidf": {
+          "mean": 0.040823123404142805,
+          "change": 8.852013730393692e-05,
+          "adjusted_ci": [
+            -0.0003582054580147566,
+            0.0005315701126480034
+          ]
+        }
+      }
+    }
+  }
+}

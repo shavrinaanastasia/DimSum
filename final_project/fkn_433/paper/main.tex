@@ -1,0 +1,805 @@
+% IEEEtran conference mode, following the official IEEE Overleaf template.
+% Compile main.tex with pdfLaTeX (twice) or with Tectonic.
+% The public manuscript has no review credentials.
+\RequirePackage[T1]{fontenc}
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Encoder Substitution and Adaptation in Hybrid Financial Recommendation},pdfauthor={Anastasiia Shavrina and Anna Shreyber},pdfsubject={Financial asset recommendation on FAR-Trans},pdfkeywords={financial recommendation, text embeddings, learning to rank, low-rank adaptation}}
+\newcommand{\metric}{nDCG@10}
+\newcommand{\experiment}{003f86c0d687ef5a7b0a7c7a37f8d6092f7ca9b5}
+\newcommand{\modelrev}{2fc06364715b967f1860aea9cf38778875588b17}
+\newcommand{\repo}{https://github.com/shavrinaanastasia/DimSum}
+\newcommand{\artifact}[2]{\href{\repo/blob/\experiment/final_project/fkn_433/#1}{\underline{#2}}}
+\newcommand{\augdiff}{-3.035\times10^{-7}}
+
+\begin{document}
+
+\title{Encoder Substitution and Adaptation in\\Hybrid Financial Recommendation}
+
+\author{\IEEEauthorblockN{Anastasiia Shavrina}
+\IEEEauthorblockA{\textit{Faculty of Computer Science, HSE University}\\
+Moscow, Russia}
+\and
+\IEEEauthorblockN{Anna Shreyber}
+\IEEEauthorblockA{\textit{Faculty of Computer Science, HSE University}\\
+Moscow, Russia}}
+\maketitle
+
+\begin{abstract}
+A firm using purchase records and collaborative signals needs to know what it gains by replacing its asset text encoder. We tested this decision on FAR-Trans by substituting frozen Qwen for character TF-IDF in three similarity inputs to LambdaRank. Both refits used identical ordered candidates and 62 shared features. Across 9,965 June investors, mean normalized discounted cumulative gain at rank ten fell by 0.000152 (paired 95\% interval from a loss of 0.000688 to a gain of 0.000382). An August follow-up gave a change smaller than one millionth in magnitude. Among June buyers, the mean absolute change was 0.0235. Gains and losses largely cancelled. Among June buyers of previously unbought assets, adaptation improved standalone cosine ranking by 0.0269 on average across three adapter seeds. For downstream trees refitted on May alone, the mean change was a decline of 0.0046. This exploratory comparison used the same buyers and first-time candidates. The paired interval for the difference between these gains excluded zero. The separate September benchmark evaluates only the complete system. In the matched substitution, both upper confidence limits fell below an illustrative gain of 0.001. The evidence leaves open the value of smaller gains and of text in other architectures.
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+financial asset recommendation, learning to rank, text embeddings, low-rank adaptation, score calibration
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Past purchases can predict which fund an investor will buy again. For a first purchase, the description of a fund may reveal a substitute for an earlier holding. But funds with similar descriptions can also attract the same investors. A model that sees collaborative signals may therefore learn little from a more expressive text encoder.
+
+A firm that already retrieves a shortlist must decide whether to replace its lexical encoder. Comparing two complete recommenders would confound this choice with changes in which assets each model can rank.
+
+We use the FAR-Trans data~\cite{far} for three distinct purposes. A June development comparison estimates the effect of replacing an encoder. An exploratory adaptation study tests how improvements in asset similarity translate into changes in hybrid rankings. A September benchmark evaluates the whole system on active buyers under the version 2 cohort protocol.
+
+The first comparison addresses our primary question.
+\emph{For investors with prior purchases, how much does replacing character TF-IDF with frozen Qwen change mean \metric{} when a hybrid ranker already observes purchase history and collaborative signals on a fixed shortlist?}
+We change three inputs to the ranker, refit both versions under the same conditions and measure each investor's paired change. The June comparison is primary. August tests the same fitted models at a later cutoff. All further comparisons are exploratory. We use them to examine why a small mean difference might arise and how much the result depends on the ranking procedure.
+
+We examine two ways a mean score can mislead a model selection decision. Opposite changes in individual scores may cancel. A change in the ordering of unbought assets may also matter little to an investor whose relevant assets are repeat purchases. We therefore track list overlap and split the gain of each investor into repeat and first-time contributions while retaining the original normalization.
+
+A first-time asset is new to the investor, even if other investors have held it for years. In the adaptation study the same investors, first-time assets and targets enter the standalone and hybrid rankings. We examine movements across rank ten and test whether mapping the scores or refitting the trees changes transfer.
+
+\section{Related Work}
+
+LLM-Rec~\cite{llmrec} enriches item descriptions through prompting and reports improvements in text-based recommendation. The benchmark text baseline rewrites descriptions with \href{https://huggingface.co/Qwen/Qwen3-1.7B/blob/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json}{\texttt{Qwen/Qwen3-1.7B}} (1,720,574,976 parameters with tied embeddings) before lexical scoring over the catalogue. We evaluate its released predictions. In our experiment the text features enter a supervised ranker after candidate selection.
+
+Harte et al.~\cite{harte} used language embeddings to initialize a sequential recommendation model. EasyRec~\cite{easyrec} studied language models within graph recommenders and found improvements over identifier-based models on Steam. On FAR-Trans, FLARKO~\cite{flarko} combines investor and market graphs with preference optimization. These approaches change how text or relational information enters a recommender. We isolate the choice of representation by giving both arms the same text, the same history features and the same retrieved assets.
+
+Hebert et al.~\cite{flare} found that careful tuning improved the ID-based baseline against which they tested FLARE, a model that combines collaborative and language representations. He et al.~\cite{llm2rec} trained LLM2Rec embeddings to encode collaborative relationships for sequential recommendation. Their designs let the model learn interactions between text and behaviour. Our intervention instead restricts text to three similarity summaries. This restriction makes a replacement inexpensive to integrate, but it can discard information useful to a richer ranker.
+
+Dong et al.~\cite{dong} separate candidate coverage from the quality of ranking in cold-start recommendation. For a returning investor, an asset can be new to that individual while already widely held by others. We distinguish these cases by defining novelty relative to each investor's history. We first keep retrieval fixed, then test a separate policy for adding assets to the shortlist.
+
+Three design decisions bear on transfer. First, adaptation changes what the embedding encodes. EncodeRec~\cite{encoderec} aligns item descriptions with recommendation objectives and keeps the language model fixed during downstream training. Our adapter learns from purchase contrasts. Second, conditioning changes the geometry or scale of existing representations. WhitenRec~\cite{whitenrec} applies whitening to text embeddings for sequential recommendation. Our monotone map changes two similarity distributions after computing those embeddings. Third, integration determines what the downstream ranker can learn. A model that learns interactions among vector dimensions has access to information our three summary inputs omit. A weak effect at this interface cannot establish that collaborative signals capture all useful semantics.
+
+\subsection{Which effect does a comparison identify?}
+
+Substituting a representation and adapting an encoder pose different questions. During substitution we allow a new tree ensemble to learn thresholds appropriate to each representation. For an encoder refresh we keep the existing trees. A separate chronological comparison trains new trees after adaptation. A comparison that changes the candidate generator as well would change the maximum attainable gain before scoring begins. Table~\ref{tab:design} specifies the controls that distinguish these effects.
+
+\begin{table}[t]
+\caption{Comparisons and their scope. Only the supplementary retrieval test changes which assets are available to the ranker.}
+\label{tab:design}
+\centering\footnotesize
+\begin{tabular}{@{}p{0.25\columnwidth}p{0.32\columnwidth}p{0.32\columnwidth}@{}}
+\toprule
+Comparison & Change & Outcome population\\
+\midrule
+Representation & Refit with Qwen or character TF-IDF & All eligible investors\\
+Feature ablation & Remove three text inputs and refit & All eligible investors\\
+Adaptation & Swap inputs or refit the trees & Buyers of a first-time asset\\
+Calibration & Map two adapted similarities & Same first-time buyers\\
+Expansion & Add ten assets with four policies & All eligible investors\\
+
+Ordering & Replace catalogue order with learned scores & 433 selected buyers\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data and Ranking Model}
+\label{sec:method}
+\subsection{Information available at prediction time}
+
+We use FAR-Trans transactions, customer records, asset metadata and closing prices. At cutoff $t$, each input record must precede $t$. We remove exact transaction duplicates and reconstructed positions with negative transaction identifiers. Eligible assets have prior metadata and a prior positive closing price. To compute risk features we require both the record date and a valid questionnaire date to precede $t$. We exclude the placeholder date 1 January 2000. Investors without a valid questionnaire can still receive recommendations.
+
+For investor $u$ and asset $i$, we sum recency weights across past purchases of $i$. With purchase dates $s$ and elapsed time measured in days, the weight is
+\begin{equation}
+ w_{ui}(t)=\sum_{s\in B_{ui},\,s<t}2^{-(t-s)/365}.
+ \label{eq:decay}
+\end{equation}
+Here $B_{ui}$ retains separate purchase events. Repeated purchases increase the weight of an asset.
+
+\subsection{Candidate generation}
+
+The candidate set contains all previously bought eligible assets and the union of the top 50 from each of five sources. The sources are user neighbours, item neighbours, EASE~\cite{ease}, implicit alternating least squares (iALS)~\cite{ialspaper} and popularity over the preceding 90 days. The user-based score weights purchases of the 50 nearest investors by cosine similarity between rows of the matrix in~\eqref{eq:decay}. The iALS model uses 64 factors, regularization 100 and ten iterations. Its binary preference indicates any previous purchase. Using the weight from (1), the confidence for every pair is
+\begin{equation}
+ C_{ui}=1+\alpha\log(1+4w_{ui}), \qquad \alpha=1.
+\end{equation}
+The implementation supplies $C_{ui}-1$ for observed entries. The factor 4 inside the logarithm scales the decayed count. The earlier configuration used $\alpha=10$ outside the logarithm. A pair with no prior purchase has confidence one.
+
+After deduplication we sort assets by catalogue index. We reuse this ordering for both representation arms, including when scores tie. Neither encoder proposes candidates. An asset missed at retrieval cannot contribute a hit in either arm.
+
+\subsection{Representation and intervention}
+
+Each asset description contains its name, category, subcategory and any available sector and industry. The lexical encoder uses lowercase character 3--5-grams within word boundaries, sublinear term frequency, smoothed inverse document frequency and a minimum document frequency of one. It fits the vocabulary on the eligible catalogue at each cutoff.
+
+We use \texttt{Qwen/Qwen3.5-0.8B} as a frozen LLM encoder for asset descriptions. The loaded model has 852,985,920 parameters. Only the text backbone (752,393,024 parameters) encodes asset descriptions. We use the same revision for the model and AutoTokenizer.\par\noindent
+\href{https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/\modelrev}{\texttt{\small\modelrev}}\par
+We use PromptEOL~\cite{prompteol} with the following three lines, where \texttt{\{t\}} denotes the asset description.
+\begin{quote}
+\ttfamily\small
+This financial asset:\\
+\textquotedbl\{t\}\textquotedbl\\
+means in one word:\textquotedbl
+\end{quote}
+We left-pad the sequences, truncate at 128 tokens and extract the last non-padding token's final hidden state in FP32.
+
+Let $z_i$ be the unit-normalized vector for asset $i$ and $H_u$ the set of prior eligible purchases. We normalize the weighted sum of asset vectors to form a profile $p_u$, then compute two absolute similarities.
+\begin{align}
+ p_u &= \frac{\sum_{j\in H_u}w_{uj} z_j}
+                 {\left\|\sum_{j\in H_u} w_{uj}z_j\right\|_2},\\
+ c_{ui} &= p_u^\top z_i,\qquad
+ m_{ui} = \max_{j\in H_u\setminus\{i\}} z_i^\top z_j .
+ \label{eq:cos}
+\end{align}
+We set $m_{ui}=0$ if the comparison set is empty. Excluding $i$ prevents self-similarity from turning this feature into a repeat-purchase flag. The third input is the rank of $c_{ui}$ across the eligible catalogue. The remaining 62 inputs, including purchase frequency, recency, collaborative scores, risk and price features, are identical across arms.
+
+\subsection{Matched model fitting}
+
+We train LightGBM with the LambdaRank objective~\cite{rank}. We use twelve monthly cutoffs from June 2020 through May 2021 and a 30-day label horizon at each cutoff. The training sample includes investors with prior purchases and at least one eligible target. Rows for the same investor across months form a single training group. This allows comparisons across months during fitting. Evaluation ranks each investor at one cutoff at a time.
+
+We fit on the first eleven cutoffs and monitor LightGBM validation \metric{} on May 2021 candidate lists, using only the 62 shared features, seed zero, a ceiling of 1,500 rounds and patience of 150. This internal measure uses relevance in the shortlist. Final evaluation retains all eligible targets, including retrieval misses. This yields 304 rounds. We then refit each 65-feature arm on all 1,622,651 training rows with seeds 0, 1 and 2. Each fit uses 31 leaves, a learning rate of 0.03, feature and row sampling fractions of 0.8, a minimum leaf size of 50 and a truncation level of 20. The sum of the three model scores determines the top ten distinct eligible assets. We keep the fitted models fixed between June and August.
+
+April training labels ended on 30 April. May validation used features dated before 1 May and purchases from 1 through 30 May inclusive. These labels were available before the 1 June prediction. Since each cutoff starts a 30-day window, adjacent windows may overlap in February. We treat them as training examples and never as independent replications. Section~\ref{sec:matched} also tests grouping by investor and cutoff.
+
+\section{Matched Evaluation}
+\label{sec:matched}
+
+\subsection{Population, metric and uncertainty}
+
+The original FAR-Trans study~\cite{far} used six-month horizons, excluded repeat acquisitions from the test interactions and considered both profitability and purchases. Here we retain repeats and evaluate purchases. All dates in the panel are 2021 prediction cutoffs. The final row describes the selected version 2 benchmark. The first two rows use full development rosters, including investors with no targets.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Cutoff & Days & Investors & Buyers & Selection\\
+\midrule
+1 June & 60 & 9,965 & 1,697 & Prior buyer\\
+1 August & 31 & 11,217 & 939 & Prior buyer\\
+1 September & 60 & 433 & 433 & Active buyer\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row requires a June--August purchase and three distinct eligible assets in the next 60 days. Conditioning the roster on later purchases makes the September mean incomparable to either development mean.
+
+Development requires a prior customer record and a prior eligible purchase. We exclude the superseded 500-investor evaluation roster at scoring time. June covers 1 June through 30 July 2021. August covers 1--31 August 2021. The unequal horizons affect the probability of buying, so all contrasts compare methods within the same window.
+
+Let $T_u$ be the distinct eligible assets purchased during the evaluation window, including repeats, and $i_{ur}$ the asset at rank $r$. For $T_u\ne\varnothing$ we compute normalized discounted cumulative gain~\cite{ndcg} at ten
+\begin{equation}
+ N_u=\frac{\sum_{r=1}^{10}\mathbf{1}\{i_{ur}\in T_u\}/\log_2(r+1)}
+ {\sum_{r=1}^{\min(10,|T_u|)}1/\log_2(r+1)}.
+\end{equation}
+For an empty target set we assign $N_u=0$. The primary metric is the mean of $N_u$ over the entire roster. We only need to score buyers to compute this quantity in development. On the benchmark roster we generate a list for every investor.
+
+\begin{table}[t]
+\caption{Matched refits on the same ordered shortlists. Differences use unrounded scores.}
+\label{tab:matched}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & June 2021 & August 2021\\
+\midrule
+All investors & 9,965 & 11,217\\
+Investors with targets & 1,697 & 939\\
+Frozen Qwen & 0.091220 & 0.040823\\
+Character TF-IDF & 0.091371 & 0.040823\\
+Qwen minus TF-IDF & $-0.000152$ & $\augdiff$\\
+Lower 95\% limit & $-0.000688$ & $-0.000374$\\
+Upper 95\% limit & $+0.000382$ & $+0.000373$\\
+\midrule
+Qwen, buyers only & 0.535653 & 0.487657\\
+TF-IDF, buyers only & 0.536544 & 0.487660\\
+Buyers with higher / lower scores & 263 / 270 & 158 / 135\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Effect of replacing the representation}
+
+Table~\ref{tab:matched} reports the within-investor difference between the two fitted systems. We resample investors with replacement 10,000 times, preserving the pairing and conditioning on the fitted models. We report June as the primary estimate and August as a temporal check. The nominal 95\% percentile intervals span zero in both windows. The August means agree to six decimals. For clarity, $939/11{,}217$ times the buyer difference of $-3.625187\times10^{-6}$ gives $\augdiff$ after rounding. Tables~\ref{tab:matched} and~\ref{tab:decompose} report this same all-investor contrast.
+
+In June, 263 investors gained and 270 lost under Qwen. Among buyers the mean difference was $-0.000891$ in June and $-0.000004$ in August. Excluding empty targets rescales the same within-window difference, since those investors contribute zero to both arms. At 80\% power and a nominal two-sided 5\% level, an approximate minimum detectable effect of 2.80 standard errors is 0.000752 in June and 0.000527 in August. Neither contrast establishes equivalence.
+
+\subsection{List overlap and the distribution of individual effects}
+
+For an investor who makes an eligible purchase, let $L^Q_u$ and $L^T_u$ denote the top-ten sets under the neural and lexical models. The intersection size $|L^Q_u\cap L^T_u|$ measures how many assets remain on the list after substitution. We also compare the highest-ranked asset and the entire ordered sequence. These quantities measure the stability of recommendations irrespective of where the investor's purchases occur in the list. Only buyers have stored development rankings.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{overlap.pdf}
+\caption{Fraction of buyers by number of shared recommendations. Each comparison uses two rankings of the same shortlist. A shared set of ten can still differ in order.}
+\label{fig:overlap}
+\end{figure}
+
+The two rankers shared 9.36 assets on average in June and 9.34 in August (Fig.~\ref{fig:overlap}). The top asset agreed for 1,509 of 1,697 buyers in June and 847 of 939 in August. The top-ten sets were identical for 752 and 420 buyers respectively. Requiring the order also to match reduced these counts to 47 and 41.
+
+Let $B$ be the set of buyers in a window and $d_u=N^Q_u-N^T_u$. We summarize the magnitude and direction of individual changes separately.
+\begin{equation}
+ A_B=\frac{1}{|B|}\sum_{u\in B}|d_u|,\qquad
+ S_B=\frac{1}{|B|}\sum_{u\in B}d_u .
+\end{equation}
+With many offsetting effects, $A_B$ can be large relative to $|S_B|$. In June, positive differences summed over buyers and divided by $|B|$ contributed $+0.011309$. Negative differences contributed $-0.012200$. The mean absolute change was 0.023508 and the signed change was $-0.000891$. In August, contributions of $+0.012566$ and $-0.012569$ nearly cancelled. These summaries describe the observed lists. They do not predict in advance which investors will benefit.
+
+\begin{table}[t]
+\caption{Decomposing changes in \metric{}. The top block uses buyers only. The lower block uses all investors and the original ideal gain. Differences are Qwen minus TF-IDF.}
+\label{tab:decompose}
+\centering\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & June & August\\
+\midrule
+Unchanged scores among buyers & 1,164 & 646\\
+Mean absolute change $A_B$ & 0.023508 & 0.025135\\
+Signed mean $S_B$ & $-0.000891$ & $-0.000004$\\
+\midrule
+Repeat contribution & $-0.00024511$ & $+0.00000689$\\
+First-time contribution & $+0.00009340$ & $-0.00000719$\\
+Combined difference & $-0.00015171$ & $\augdiff$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To distinguish repeat and first-time effects, we partition the numerator of $N_u$ according to whether the recommended asset belongs to $H_u$. Both parts use the same denominator based on all targets. Their sum recovers the original score, even for an investor with both kinds of purchase. The small first-time gain in June offsets part of the decline on repeats. The directions reverse in August (Table~\ref{tab:decompose}). Reordering a list of first-time assets alone asks a different question because it changes the competing items and the normalization.
+
+\subsection{Sensitivity to refitting and to the feature set}
+
+Individual seeds give a second reason for caution. In June, Qwen minus TF-IDF ranged from $-0.000081$ to $+0.000102$ across the three matched seeds. The August range was $-0.000014$ to $+0.000356$. In each window two of three differences were positive. The ensemble ranks the sum of predictions before computing the metric, so its difference need not agree with an average of single-model differences. The primary comparison uses the fixed three-seed ensemble.
+
+Two similar results can mean that both representations help by roughly the same amount or that neither adds much to the other available features. We therefore performed an exploratory third refit that removed all three representation inputs. The resulting 62-feature model retained structured metadata, categorical affinities and the same purchase and collaborative signals. It used the same rows, investor grouping, 304 rounds and three seeds. No benchmark predictions were made with this additional model.
+
+\begin{table}[t]
+\caption{Incremental value of three text inputs after refitting. Change in mean \metric{} relative to the 62 shared features, with simultaneous intervals over the four contrasts.}
+\label{tab:ablation}
+\centering\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Window & Added inputs & Change & Adjusted interval\\
+\midrule
+June & Qwen & $+0.000317$ & $[-0.000272,+0.000928]$\\
+June & TF-IDF & $+0.000469$ & $[-0.000235,+0.001193]$\\
+August & Qwen & $+0.000088$ & $[-0.000273,+0.000455]$\\
+August & TF-IDF & $+0.000089$ & $[-0.000358,+0.000532]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three fits took 352 seconds in total. The shared model scored 0.090903 in June and 0.040735 in August. Within each window we resampled paired investor scores 20,000 times (seed 42) and used percentile intervals with a Bonferroni correction for four contrasts at a family level of 5\%. The shared columns retain structured asset attributes. This ablation removes only the three similarity inputs. All point estimates favored adding text, but all four intervals include zero (Table~\ref{tab:ablation}). The experiment leaves open whether either representation yields a small useful improvement. Removing columns can change which features a tree samples, so this comparison measures the effect of refitting the model with a different feature set.
+
+
+\subsection{Which candidates compete during training?}
+\label{sec:group}
+An investor can appear at multiple training cutoffs. The original grouping allows assets from different dates to compete within a single query. In production the decision concerns a single date. We replaced the 4,425 investor groups with 16,748 investor-by-cutoff groups, holding all 1,622,651 ordered rows fixed. Both representations retained the same 304 rounds, hyperparameters and three seeds. We recomputed rankings from the sum of predictions in each arm.
+
+\begin{table}[t]
+\caption{Grouping by investor and cutoff. The change in contrast subtracts the original paired difference. Bounds are simultaneous over four comparisons.}
+\label{tab:groups}
+\centering\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+All-investor mean & June & August\\
+\midrule
+Frozen Qwen & $0.091330$ & $0.041354$\\
+Character TF-IDF & $0.091331$ & $0.041195$\\
+Qwen minus TF-IDF & $-0.000001$ & $+0.000159$\\
+Lower bound & $-0.000509$ & $-0.000327$\\
+Upper bound & $+0.000505$ & $+0.000631$\\
+Change in contrast & $+0.000150$ & $+0.000160$\\
+Lower bound & $-0.000637$ & $-0.000487$\\
+Upper bound & $+0.000966$ & $+0.000778$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each date we estimated the paired encoder difference and its change from the original grouping. We resampled the same investors across all four fitted systems 20,000 times and adjusted the four intervals jointly using Bonferroni at 5\%. Both intervals for the change in contrast include zero (Table~\ref{tab:groups}). Restricting competition to a single date gives no clear evidence of a different encoder effect. It remains the more direct match to the ranking decision.
+
+In the original training data 3,119 of 4,425 investor queries included a repeated investor--asset pair. For 2,708 investors at least one such pair had different binary labels across dates. This occurred for 14,622 of the 330,453 distinct repeated pairs. Each represents a different prediction occasion. The differing labels illustrate why a date-specific ranking query better matches the decision.
+
+Repeating May early stopping with date-specific groups and shared features selected 243 rounds. We used the first 243 trees of each matching ensemble. Qwen minus TF-IDF was $+0.000067$ ($[-0.000387, +0.000518]$) and $+0.000064$ ($[-0.000305, +0.000431]$) in June and August, respectively. We used 20,000 paired draws per date, with a 5\% Bonferroni correction across dates. Grouping by date better reflects the available alternatives. We find no clear advantage of one representation under either budget.
+
+\subsection{A compact sentence encoder on the corrected rows}
+We repeated the three-seed refit with \href{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41}{\underline{all-MiniLM-L6-v2}} (22,713,216 parameters). We mean-pooled the final hidden states over unmasked tokens, normalized the 384-dimensional vectors and recomputed only the three similarity inputs. We retained all corrected rows, the original training groups and 304 rounds. Unlike the earlier comparison in the appendix, this test uses the same pipeline as Table~\ref{tab:matched}.
+
+MiniLM scored 0.091590 in June and 0.040954 in August. Each row subtracts the named comparator from MiniLM. We drew 20,000 paired investor samples per date with a 5\% Bonferroni correction across four contrasts. The means favor MiniLM, but all four intervals include zero.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Date & Contrast & Change & Adjusted interval\\
+\midrule
+June & vs. Qwen & $+0.000371$ & $[-0.000274, +0.001019]$\\
+ & vs. TF-IDF & $+0.000219$ & $[-0.000554, +0.000986]$\\
+\midrule
+Aug. & vs. Qwen & $+0.000131$ & $[-0.000330, +0.000609]$\\
+ & vs. TF-IDF & $+0.000131$ & $[-0.000389, +0.000653]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Do Standalone Gains Transfer to a Hybrid Ranker?}
+\label{sec:transfer}
+
+A firm might refresh its encoder between ranker updates. We therefore change the inputs to the fitted Qwen trees, keeping their parameters fixed. We focus on first-time purchases, defined as assets the investor has never bought.
+
+\subsection{Adapting the encoder using historical data}
+
+We use low-rank adaptation (LoRA)~\cite{lora} on the down projection of the final decoder feed-forward layer. The frozen and adapted vectors in this experiment share the same cached activations. Section~\ref{sec:matched} uses the original frozen embedding cache. The common activation path removes a source of numerical variation in the adaptation comparison.
+
+We construct 3,659 training examples from the October and December 2020 and February and April 2021 snapshots. Each uses a 30-day label window ending before May 2021. An example pairs one positive first-purchase description with eight distinct negative descriptions drawn from the shortlist, excluding all target descriptions. We minimize cross-entropy over nine profile cosines divided by a temperature of 0.07. The rank-8 adapter adds 36,864 trainable parameters to the frozen backbone. We use scaling parameter 8, AdamW with learning rate 0.001 and weight decay 0.01, batches of 96 sampled with replacement, 24 steps and seed 42. The loss directly rewards cosine ranking. Adaptation uses no outcomes from September or October 2021.
+
+\subsection{A paired comparison on identical assets}
+
+We restrict evaluation to buyers of at least one first-time asset, leaving 844 investors in June and 452 in August. All conditions rank the same previously unbought candidates for a given investor. The ideal gain counts all first-time targets, including those absent from the shortlist. The standalone method orders by profile cosine. The hybrid method computes the three text inputs with the chosen encoder and passes them through the original trees without refitting.
+
+For each investor, let $\Delta^C_u$ denote the change in \metric{} from frozen to adapted vectors under cosine ranking and $\Delta^H_u$ the corresponding change under the fixed hybrid. We estimate the difference between the two changes,
+\begin{equation}
+ D=\frac{1}{n}\sum_{u=1}^{n}(\Delta^H_u-\Delta^C_u).
+ \label{eq:transfer}
+\end{equation}
+The difference of paired changes holds the target set fixed for each investor. Comparing standalone results for first-time buyers to an all-investor hybrid mean would lose that control.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{effects.pdf}
+\caption{Effect of adapting Qwen on previously unbought assets. The bottom pair measures $D$ in~\eqref{eq:transfer}. Each bar shows a paired bootstrap interval with Bonferroni adjustment across ten contrasts.}
+\label{fig:effects}
+\end{figure}
+
+For each window we resample investors jointly across arms 20,000 times. The family of ten contrasts comprises the two adaptation effects, their difference and the two calibration comparisons below, each in June and August. We use the 0.25th and 99.75th percentiles for simultaneous 95\% Bonferroni coverage across this family.
+
+In June, standalone \metric{} rose from 0.1491 to 0.1787, whereas the fixed hybrid moved from 0.2609 to 0.2596. In August, the respective changes were 0.1015 to 0.1239 and 0.1817 to 0.1826. The hybrid retained higher absolute performance in both windows. The contrast in Fig.~\ref{fig:effects} concerns the size of the gain. We estimate $D=-0.0309$ in June (adjusted interval $[-0.0483,-0.0140]$) and $D=-0.0216$ in August ($[-0.0396,-0.0045]$). Adaptation helped standalone similarity more than it helped the fixed ranker in both periods.
+
+\subsection{A diagnostic for the scale of the encoder scores}
+
+A monotone rescaling can preserve the order of cosine scores while changing the branches they reach in a decision tree. Across the three fitted models, 490 splits use profile similarity. The smallest threshold is 0.8833. Any two values below it are indistinguishable to those splits. The rank input and other features can still separate the candidates.
+
+\begin{table}[t]
+\caption{Profile cosines below the smallest tree threshold and performance after mapping both absolute similarities.}
+\label{tab:scale}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & June & August\\
+\midrule
+Previously unbought candidate rows & 72,516 & 36,059\\
+Frozen, below threshold & 0.25\% & 0.17\%\\
+Adapted, below threshold & 97.52\% & 97.33\%\\
+Mapped, below threshold & 0.13\% & 0.11\%\\
+\midrule
+Mapped hybrid \metric{} & 0.2587 & 0.1813\\
+Mapped minus adapted & $-0.0009$ & $-0.0013$\\
+Mapped minus frozen & $-0.0022$ & $-0.0005$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scale} shows the change in scale. After adaptation, every candidate for 133 June buyers and 73 August buyers fell in the same bin defined by the profile-similarity thresholds. No buyer had this property with frozen scores.
+
+We tested whether correcting the marginal distributions would recover the gain. Using histories strictly before 31 May 2021, we computed both absolute similarities for 7,976,399 previously unbought investor--asset pairs across 10,449 investors. We aligned 1,001 equally spaced quantiles of each adapted feature with the corresponding frozen quantiles. We interpolated monotonically between knots, clipped values outside the fitted range and left the rank input unchanged. The maps use no future labels.
+
+After mapping, every buyer had candidates on opposite sides of at least one threshold. For the comparison with raw adapted scores, we obtained an adjusted interval of $[-0.0075,+0.0058]$ in June and $[-0.0089,+0.0057]$ in August. For the comparison with frozen scores, the June interval was $[-0.0072,+0.0026]$ and the August interval was $[-0.0071,+0.0063]$. All four intervals include zero. The change in scale gave no clear benefit. Each map matches one distribution in isolation. Associations between text and other inputs may still differ.
+
+This analysis followed an earlier experiment using 60-day adaptation windows. In that earlier system, mapping changed the hybrid score by $+0.0039$ in June and $-0.0044$ in August against the raw adapter. Both adjusted intervals included zero. The corrected experiment uses the rebuilt 30-day training frames. Both analyses are exploratory and use one adaptation seed. The next test allows the trees to learn from the adapted embeddings.
+
+\subsection{Can new trees use the adapted embeddings?}
+\label{sec:refit}
+A frozen ranker may have learned thresholds suited to the old vectors. We therefore ran a second experiment in which the trees could learn new thresholds. Fitting the adapter on purchases and then using its scores to train trees on those same purchases risks leaking labels through the representation. To keep these stages separate we trained adapters only through April, then trained each downstream ranker on the May snapshot alone (157,088 rows). This isolates the comparison at the cost of a shorter training history.
+
+We fixed the historical examples and negatives, varying initialization and minibatch sampling with adapter seeds 42, 43 and 44. Both frozen and adapted features came from the same cached activations. The seed 42 rerun used two PyTorch threads, versus four in the fixed-tree study. Its adapted vector hash differed. We did not isolate the cause. The two seed 42 standalone gains agreed within $10^{-12}$ on each date. We use each run with its own vectors throughout. Each May model used tree seed 0, the common 304 rounds and the same ordered rows. May served both to choose this shared budget in the original analysis and to fit the downstream models here. We assess them only in June and August. On each date, the frozen control used frozen inputs and frozen-input trees. A swap passed adapted inputs to those same trees. A refit paired adapted inputs with trees trained on them. We evaluated each ranking on the same first-time buyers and candidate identities as in Fig.~\ref{fig:effects}.
+
+\begin{table}[t]
+\caption{Chronological refits on first-time purchases. Gains use the corresponding frozen model. Means average investor scores over three adapter seeds.}
+\label{tab:refit}
+\centering\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measure & June & August\\
+\midrule
+Frozen cosine & $0.1491$ & $0.1015$\\
+Frozen May ranker & $0.2705$ & $0.1756$\\
+\midrule
+Cosine gain & $+0.0269$ & $+0.0233$\\
+Swap gain & $-0.0009$ & $+0.0005$\\
+Refit gain & $-0.0046$ & $+0.0012$\\
+\quad Refit, seed 42 & $-0.0006$ & $+0.0007$\\
+\quad Refit, seed 43 & $-0.0042$ & $+0.0042$\\
+\quad Refit, seed 44 & $-0.0090$ & $-0.0013$\\
+\midrule
+Refit minus swap & $-0.0038$ & $+0.0007$\\
+Refit minus cosine gain & $-0.0315$ & $-0.0221$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each investor we averaged score changes over the three runs before drawing 20,000 paired bootstrap samples. We applied a 5\% Bonferroni correction across four contrasts per date (eight total). In June and August, respectively, adjusted intervals for the gain in standalone cosine ranking were $[+0.0132, +0.0402]$ and $[+0.0098, +0.0385]$. The corresponding refit intervals were $[-0.0131, +0.0039]$ and $[-0.0097, +0.0121]$. Refitting rather than swapping changed the gains by $-0.0038$ and $+0.0007$, with intervals $[-0.0136, +0.0062]$ and $[-0.0105, +0.0124]$.
+
+The refit gains fell short of the standalone gains by 0.0315 in June and 0.0221 in August (Table~\ref{tab:refit}). Adjusted intervals for that paired difference were $[-0.0477, -0.0155]$ and $[-0.0406, -0.0048]$. Three adapter seeds capture limited training variation. These intervals condition on the realized models. We cannot infer the effect of a longer downstream training period or other tree seeds from this check.
+
+\subsection{Which targets crossed rank ten?}
+We tracked first-time targets that moved up in the cosine ranking under seed 42. This occurred for 719 of 1,210 and 316 of 574 retrieved targets in June and August, respectively. We kept only first-time candidates, as in the paired adaptation test. The swap and mapped swap use the original frozen ensemble as reference. The refit uses its own May-only frozen control.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Date & Variant & Outside & Closer & Entered & Exited\\
+\midrule
+June & Swap & 345 & 156 & 14 & 23\\
+June & Mapped & 345 & 139 & 15 & 10\\
+June & Refit & 347 & 191 & 26 & 30\\
+Aug. & Swap & 176 & 90 & 10 & 5\\
+Aug. & Mapped & 176 & 78 & 9 & 4\\
+Aug. & Refit & 177 & 105 & 13 & 11\\
+\bottomrule
+\end{tabular}
+\end{center}
+Outside counts the selected targets initially below rank ten in the corresponding hybrid. Closer counts those moving up from outside, including entrants. Exits start inside the top ten. In June, among the initially 11th to 20th positions, 14 of 152 entered under the raw swap, 15 of 152 after mapping and 26 of 164 under the refit. The unit is a target, so one buyer may contribute several. Conditioning on a gain in cosine rank makes these descriptive counts unsuitable for estimating an average treatment effect.
+
+\subsection{A longer downstream training period}
+To allow five training months after adaptation, we trained another seed 42 adapter using only 1,876 October and December examples. The February snapshot extends into March, so it could not precede all downstream labels. We trained paired frozen and adapted trees on 751,564 rows from January through May 2021 and a second pair on May alone. Both pairs use the same earlier adapter, tree seed 0 and 304 rounds. Both samples use the same fitting procedure.
+
+Each gain below compares adapted and frozen inputs under matched fitting. Five minus May measures the change in that gain with longer tree training. We used 20,000 paired resamples per date with Bonferroni adjustment for ten contrasts at 5\%.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Date & Contrast & Change & Adjusted interval\\
+\midrule
+June & Cosine & $+0.0248$ & $[+0.0106, +0.0394]$\\
+ & May & $-0.0065$ & $[-0.0178, +0.0051]$\\
+ & Five months & $-0.0068$ & $[-0.0160, +0.0023]$\\
+ & Five minus May & $-0.0003$ & $[-0.0146, +0.0141]$\\
+ & Five minus cosine & $-0.0317$ & $[-0.0484, -0.0150]$\\
+\midrule
+Aug. & Cosine & $+0.0164$ & $[+0.0021, +0.0319]$\\
+ & May & $-0.0007$ & $[-0.0149, +0.0131]$\\
+ & Five months & $-0.0056$ & $[-0.0185, +0.0071]$\\
+ & Five minus May & $-0.0049$ & $[-0.0230, +0.0133]$\\
+ & Five minus cosine & $-0.0220$ & $[-0.0432, -0.0015]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The five-month gains remained smaller than the standalone gains. Neither interval for the effect of longer training excludes zero. These data cannot rule out a useful effect under different training conditions. The adapter uses fewer examples than in Table~\ref{tab:refit}. Only the within-experiment comparison holds the adapter fixed.
+
+\section{Failure Analysis and Robustness}
+\label{sec:errors}
+
+\subsection{Retrieval and ordering errors}
+
+The full June ranking placed 2,180 of 2,605 repeat targets in the top ten, compared with 285 of 1,521 first-time targets. Of the 1,236 missed first-time purchases, 311 were absent from the shortlist and 925 were present but ranked below ten. In August the corresponding counts were 174 and 487. Thus about three quarters of missed first purchases in each window reached the ranking stage.
+
+For example, one investor with six past assets bought only \texttt{GRS088003017} in the June window. The asset ranked 48th out of 74 candidates. Its presence in the shortlist rules out a retrieval miss for this case. Since it was the sole target and lay outside the top ten, this investor received zero discounted gain. The example does not identify which feature caused the low rank.
+
+For a fixed random sample of 4,096 first-purchase candidate rows per window, we summed signed feature contributions across the three Qwen models and verified that they reconstructed the ensemble scores. The three text features accounted for 3.64\% of the total absolute TreeSHAP contributions~\cite{shap,treeshap} in June and 3.74\% in August, excluding the intercept. Correlated features can share attribution, so these fractions are descriptive.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{losses.pdf}
+\caption{Where eligible targets finish in the complete frozen-Qwen ranking. The bars show percentages within each type of target. Labels are rounded independently. All repeat targets were retrieved by construction.}
+\label{fig:loss}
+\end{figure}
+
+The distinction between stages also quantifies the limits of an intervention confined to one stage. In June the shortlist included 1,210 of 1,521 first-time targets. Of those retrieved, 285 reached the top ten. The analogous August counts were 574 of 748 retrieved and 87 of 574 placed in the top ten. The denominator here is the number of investor--asset target pairs, so investors with more targets contribute more observations. Figure~\ref{fig:loss} describes coverage and placement. It does not estimate a change in mean investor utility from expanding the shortlist.
+
+\subsection{Can learned retrieval recover missed purchases?}
+
+Would a broader shortlist improve the final ranking of first purchases? We fixed the policy comparison before running this exploratory follow-up. We kept each original shortlist and added ten distinct assets from outside it. Previously purchased assets were already in the shortlist.
+
+We fitted three logistic regressions on assets outside the 1 April 2021 shortlists. Among 1,139,440 investor--asset pairs for 1,709 historical buyers, 167 became purchases in April. We used the five retrieval scores from Section~\ref{sec:method}, expressed as percentile ranks within each investor's eligible catalogue, averaging ties. Two variants each added one percentile rank for profile cosine, using either character TF-IDF or Qwen. All three used an $\ell_2$ penalty with inverse regularization strength $C=1$. The fourth expansion policy used 90-day popularity alone. We broke ties by catalogue index and scored the expanded lists with the unchanged Qwen ensemble.
+
+\begin{table}[t]
+\caption{First-time targets present after expansion. Counts are out of 1,521 targets in June and 748 in August. All policies kept the original candidates.}
+\label{tab:retrieve}
+\centering\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Expansion policy & June & August\\
+\midrule
+Original shortlist & 1,210 & 574\\
+Popularity & 1,265 & 610\\
+Five retrieval scores & 1,297 & 619\\
+Five scores and TF-IDF cosine & 1,301 & 616\\
+Five scores and Qwen cosine & 1,295 & 615\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We tested two contrasts for both first-time target recall and overall \metric{} in each window. We used 20,000 paired investor resamples per contrast, recomputing the target ratio in each draw, with Bonferroni adjustment across eight contrasts at a family level of 5\%. The five-score model improved recall over popularity by 2.10 percentage points in June (adjusted interval $[0.58,3.63]$) and 1.20 in August ($[-1.49,3.90]$). Adding Qwen instead of TF-IDF changed recall by $-0.39$ points in June ($[-1.44,0.66]$) and $-0.13$ in August ($[-1.85,1.53]$).
+
+The five-score policy recovered 87 additional first-time targets in June and 45 in August (Table~\ref{tab:retrieve}). Yet all four expansions left mean \metric{} unchanged at 0.091220 and 0.040823. An independent sort and gain calculation verified every score. Across the four expansions, none of the additional assets entered the top ten for any buyer in either window. All paired differences in final scores were zero, so their bootstrap intervals collapse to zero for these observations. The trees were trained on the original shortlists. An experiment training the ranker on expanded lists would test a different policy. The single training month and small number of positive examples limit the conclusions about retrieval.
+
+
+\subsection{How far were the recovered targets from rank ten?}
+We computed all 65 features for additional candidates through the same functions as for the original rows. A source contributes its actual score even when the asset falls below its nomination threshold. As a check we recomputed one original row per buyer alongside the additions. All 2,636 feature vectors matched the archived values within $10^{-5}$ absolute and relative tolerances, with identical missing-value masks. All five retrieval signals were finite on every scored row.
+
+For an investor with $m$ targets present in the shortlist, the oracle assigns the first $\min(m,10)$ ranks to relevant assets and retains the original ideal denominator. This bound assumes perfect knowledge of future relevance and serves only as a diagnostic. We also computed the score at rank ten minus the target's score in the summed tree predictions. These differences are meaningful within the same fitted ensemble. Its scores sum three models and have no probability interpretation.
+
+\begin{table}[t]
+\caption{All-investor oracle \metric{} with an ideal order inside each shortlist and median score deficit to rank ten. The deficit uses missed first-time targets in the original row and newly recovered targets in each expansion.}
+\label{tab:margin}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Oracle} & \multicolumn{2}{c}{Score deficit}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Policy & June & August & June & August\\
+\midrule
+Original & $0.163305$ & $0.079374$ & $4.12$ & $4.88$\\
+Popularity & $0.164481$ & $0.080326$ & $7.13$ & $7.97$\\
+Five signals & $0.165468$ & $0.080499$ & $7.76$ & $7.49$\\
+Plus TF-IDF & $0.165455$ & $0.080589$ & $7.93$ & $7.47$\\
+Plus Qwen & $0.165240$ & $0.080252$ & $7.76$ & $7.60$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The five-signal policy increased the all-investor ceiling by 0.002163 in June and 0.001125 in August. The median ranks of the newly recovered first-time targets were 64 and 66. For targets already retrieved but below ten, they were 27 and 34. In both groups every target had at least one missing input elsewhere in the feature vector. The five source scores had no missing values in either group. The larger score deficits in Table~\ref{tab:margin} locate a placement problem. They do not establish whether the cause was training on narrower shortlists or intrinsically difficult targets.
+
+\subsection{History length, cold start and sector diversity}
+
+Shreyber examined four history groups in a separate historical analysis. Investors with two to four prior assets had the largest estimated gain from Qwen. Her historical refit used 1,643,300 rows, versus 1,622,685 in the earlier team comparison. The input difference preceded fitting. The June evaluations share the same investors. In the corrected comparison, Qwen minus TF-IDF was $-0.000295$ in this subgroup in June ($n=3{,}433$) and $-0.000093$ in August ($n=4{,}239$). Both nominal paired 95\% intervals include zero. The evidence gives little reason to target this group.
+
+Anna Shreyber's \href{\repo/tree/\experiment/cohorts/shreyber/outputs}{\underline{historical cohort studies}} exclude the earlier 500-investor roster from scoring. The first two panels use earlier hybrid checkpoints. The third tests compression in a neighbour recommender. Her separate \href{\repo/blob/\experiment/cohorts/shreyber/outputs/replay_check.json}{\underline{checkpoint replay}} concerned the older 500-investor protocol and produced different predictions from the archived run. It is separate from the corrected 433-investor evaluation. The panels use 60-day windows starting 1 June 2021 unless specified.
+
+\emph{Investors without prior purchases.}
+Among 13,159 known investors without a prior eligible buy, only 62 bought during the window. Shreyber trained a separate LightGBM LambdaRank model on cold investors at four monthly cutoffs from January through April. Each 60-day label window ended before June. The model used 250 rounds and inputs including asset attributes, popularity and available profile information. The masked hybrid set six profile-related features to missing for cold investors. Popularity ranked assets by the number of distinct past buyers.
+
+\begin{center}
+\footnotesize
+\textbf{Cold-start ranking.} Mean \metric{} by population.\\[3pt]
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & All 13,159 & 62 buyers\\
+\midrule
+Masked hybrid & 0.000229 & 0.04858\\
+Unmasked hybrid & 0.000386 & 0.08184\\
+Popularity & 0.000699 & 0.14833\\
+Cold-only LambdaRank & 0.000731 & 0.15508\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Among buyers, the cold model gained $0.1065$ over the masked hybrid (95\% interval $[0.0648,0.1516]$). Its gain over popularity was $0.0067$ ($[-0.0489,0.0633]$). This historical cold-model analysis used 10,000 paired buyer resamples with seed 0, an exception to the seed 42 convention in Section~\ref{sec:replay}. Both training population and feature availability changed. Popularity remains a reasonable fallback.
+
+\emph{Sector diversity of prior purchases.}
+Shreyber counted distinct recorded sectors across prior purchases for 9,965 warm investors, irrespective of current holdings. Unknown denotes no recorded sector.
+
+\begin{center}
+\footnotesize
+\textbf{Sector diversity.} Hybrid (H) and popularity (P) \metric{}.\\[3pt]
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Investors} & \multicolumn{2}{c}{All} & \multicolumn{2}{c}{Buyers only}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Sectors & All & Buyers & H & P & H & P\\
+\midrule
+1 & 4,341 & 325 & 0.0480 & 0.0281 & 0.6418 & 0.3753\\
+2--3 & 1,884 & 431 & 0.1260 & 0.0767 & 0.5506 & 0.3353\\
+4+ & 1,591 & 817 & 0.2337 & 0.1227 & 0.4551 & 0.2389\\
+Unknown & 2,149 & 124 & 0.0434 & 0.0228 & 0.7520 & 0.3959\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Across the three known groups, the hybrid mean rose with diversity but fell among buyers. The buyer share rose from $325/4{,}341$ to $817/1{,}591$. Since nonbuyers score zero, this shift accounts for the reversal. It cannot establish causation.
+
+\emph{Does compression affect sparse and extensive histories differently?}
+Shreyber used archived 1,024-dimensional Qwen3.5 investor embeddings in a standalone recommender. It scores assets from the purchases of the 50 nearest other investors, weighting by cosine similarity and purchase recency. She fitted PCA and UMAP to the same vectors (seed 42). UMAP used cosine distance, 30 neighbours and minimum distance 0.1. History counts distinct previously purchased assets.
+
+\begin{center}
+\footnotesize
+\textbf{Compression.} Changes in group mean \metric{} from the\\
+uncompressed baseline. Gap equals sparse minus heavy change.\\[3pt]
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Sparse & Heavy & Gap and 95\% interval\\
+\midrule
+PCA-128 & $+0.00045$ & $-0.00152$ & $+0.00197\;[-0.00096,+0.00495]$\\
+PCA-32 & $-0.00162$ & $-0.00089$ & $-0.00072\;[-0.00467,+0.00313]$\\
+PCA-8 & $-0.00370$ & $-0.00242$ & $-0.00128\;[-0.00639,+0.00388]$\\
+PCA-2 & $-0.01321$ & $+0.00088$ & $-0.01408\;[-0.02149,-0.00693]$\\
+\midrule
+UMAP-128 & $-0.00304$ & $-0.00461$ & $+0.00158\;[-0.00583,+0.00943]$\\
+UMAP-32 & $-0.00265$ & $-0.00975$ & $+0.00710\;[+0.00010,+0.01448]$\\
+UMAP-8 & $-0.00224$ & $-0.01473$ & $+0.01249\;[+0.00483,+0.02034]$\\
+UMAP-2 & $-0.00690$ & $-0.01770$ & $+0.01079\;[+0.00172,+0.01991]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Uncompressed means were 0.04669 for sparse histories (1--4 assets, 7,735 investors) and 0.16879 for heavy histories (10 or more, 812 investors). The 1,418 investors with 5--9 assets fall outside this contrast. Gaps use unrounded scores. The paired intervals use 10,000 within-group resamples (seed 42), without adjustment across settings.
+
+Across all investors, PCA-2 reduced the sparse mean more and UMAP-8 reduced the heavy mean more. The gaps had the same signs on 1 March ($-0.01282$, $+0.01693$). All 7,937 March investors recur in June.
+
+In the June window, 668 of 7,735 sparse investors and 535 of 812 heavy investors bought an asset. In a follow-up check on these buyers, the PCA-2 gap remained negative ($-0.15426$). The UMAP-8 gap changed from $+0.01249$ to $-0.00353$ (nominal 95\% interval $[-0.02032,+0.01352]$). The all-investor gap reflects purchase incidence as well as rank changes. We cannot infer greater sensitivity among heavy buyers. The archived investor vectors lack independent verification under the corrected questionnaire-date rule. These exploratory results concern standalone neighbour ranking.
+
+\subsection{A development cohort of frequent buyers}
+\label{sec:active}
+To probe selection effects without comparing new methods on the official roster, we applied analogous activity criteria to June development. We required an eligible buy from 1 March to 31 May and at least three distinct eligible purchases in the following 60 days. The model specifications and full-panel results preceded this slice. We verified that the repeated shared-only fit reproduced all three archived model hashes. The June roster still excludes the historical 500-investor cohort. The restriction changes the evaluation population and the share of empty outcomes.
+
+The selection retained 432 investors. The frozen Qwen, lexical and shared-only refits scored 0.53792, 0.53863 and 0.53794, respectively. We resampled investors jointly 20,000 times with a 5\% Bonferroni correction across three contrasts. Qwen minus TF-IDF was $-0.00071$ ($[-0.00695, +0.00539]$). Qwen minus shared was $-0.00001$ ($[-0.00484, +0.00480]$). TF-IDF minus shared was $+0.00069$ ($[-0.00605, +0.00739]$). The three point estimates span less than 0.00071, but the intervals allow materially larger gains and losses. This retrospective June slice cannot establish how the alternatives would rank on the official roster.
+
+\section{Evaluation on the FAR-Trans Buyer Cohort}
+\label{sec:official}
+
+The 433-investor benchmark protocol (version 2) requires a purchase during June--August 2021 and at least three distinct eligible purchases from 1 September through 30 October 2021. The prediction cutoff is 1 September. Each of the 433 investors has a nonempty target set by construction. The all-investor and buyer-only means therefore coincide.
+
+\begin{table}[t]
+\caption{Benchmark mean \metric{} over 433 investors. The last two rows share the same candidate sets.}
+\label{tab:official}
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Method & \metric{}\\
+\midrule
+Popularity & 0.216381\\
+Content-based filtering & 0.191892\\
+Latest Buy & 0.501732\\
+Latest Buy or Sell & 0.487530\\
+Original-text TF-IDF & 0.349868\\
+Qwen3-1.7B rewrite with TF-IDF & 0.353697\\
+\midrule
+DimSum shortlist in initial catalogue order & 0.040648\\
+DimSum with frozen Qwen and LambdaRank & \textbf{0.549271}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We chose the frozen Qwen hybrid for the September benchmark before scoring the corrected model. The three fitted rankers use the Qwen features in 1,332 tree splits. Of these, 490 use profile cosine, 380 use maximum similarity and 462 use catalogue rank. The matched non-LLM baseline is the character TF-IDF hybrid in Table~\ref{tab:matched}. Table~\ref{tab:official} compares the frozen Qwen hybrid with all six reference systems. The full model improved on Latest Buy by 0.047538 (paired 95\% interval $[0.033947,0.061686]$, 10,000 resamples). It improved 234 individual scores, lowered 126 and tied on 73. The full system exceeded the rewrite encoder by 0.195574 (interval $[0.176246,0.214932]$).
+
+The rewrite encoder and its original-text comparator score the catalogue. Our system also changes retrieval and supervised ranking. The initial-order control measures the effect of replacing catalogue order with the full learned score on our candidates. It cannot attribute the improvement to Qwen. Only the matched refits in Section~\ref{sec:matched} isolate our representation intervention.
+
+\section{Discussion}
+\subsection{Temporal limitations and correction}
+
+The September result describes a selected group of active buyers. A preliminary experiment evaluated all 433 investors over the first 30 days of September, including 408 buyers. Twenty investors also appeared in an earlier benchmark with the same 60-day horizon. June development shares 401 investors with the official roster. This history limits prospective claims.
+
+An early iALS search included a window overlapping September. May validation also inherited 162 later questionnaire dates. Before rebuilding the corrected systems we recorded the repair in the \artifact{audit/PROTOCOL.md}{correction protocol}. We used only the earlier grid ending in February, filtered both profile dates at each cutoff, and validated the tree budget without text. We retained the original question and the Qwen entry whatever the new scores. These choices preceded the corrected replay but followed inspection of earlier outcomes. The supplement records the superseded settings and the chronology of all follow-ups.
+
+\subsection{Implications for deployment}
+
+A firm should evaluate a replacement encoder on the lists it actually serves. In our study, the fixed trees captured little of the standalone gain. Matching marginal score distributions produced no clear benefit.
+
+We would use the lexical model as the deployment reference and continue to compare it with the 62-feature model. We would set an economically meaningful decision threshold before a new data collection period. Predicting purchases cannot establish investment suitability or expected return.
+
+\subsection{How large a gain would justify a switch?}
+Consider a hypothetical requirement of 0.001 additional all-investor \metric{}, equivalent to one extra aggregate score unit per thousand served investors. This is a decision scenario chosen after seeing the estimates. It is neither a financial valuation nor an equivalence margin. Given the observed purchase rates, the corresponding buyer-only thresholds are 0.00587 in June and 0.01195 in August. Both upper confidence limits for the primary comparison fall below 0.001. At a threshold of 0.0001, both intervals allow a worthwhile gain as well as a loss. A firm with a lower switching cost could reasonably ask for more data.
+
+To estimate refresh cost we drew 36 distinct June descriptions without replacement (seed 42) and processed the same three batches of 12 on two CPU threads. After a warm-up we timed tokenization or lexical transformation, embedding computation, normalization and dense in-memory serialization. With the models resident, Qwen took 94.67 seconds for 36 texts and TF-IDF took 0.0436 seconds. Loading the cached Qwen model and tokenizer took 32.99 seconds. Fitting TF-IDF on the June catalogue took 0.547 seconds. The minimum cosine against the archived vectors exceeded 0.99999. Concurrent computation and the small sample limit these timings. They exclude catalogue ingestion, disk writes and changes to downstream models. They cannot establish production latency or a monetary return.
+
+For a deployment decision we would use the served investor as the unit because scoring and monitoring apply to every list. The firm could set a minimum mean gain of $C/(Nv)$, where $C$ is incremental refresh, integration and serving cost over the period, $N$ is the number of lists served and $v$ is its independently estimated value per aggregate score unit. This rule assumes a locally linear valuation. It also requires meeting a separately specified latency limit. These data give neither a monetary value for relevance nor that limit.
+
+\subsection{What remains prospective}
+
+The September benchmark evaluates the single frozen entry. The protocol for our exploratory extension excluded further predictions on that roster. The June active-buyer comparison approximates its selection criteria, but cannot estimate a September encoder effect. We cannot certify an untouched historical interval after previous work on this dataset.
+
+A prospective replication would select the tree budget on a prior validation period using investor-by-date queries. We would lock the lexical, Qwen and shared-only models and eligible investors before the next unobserved 60-day period. We would record full-roster and buyer means, refresh cost and the minimum worthwhile improvement in advance. We would repeat on a second nonoverlapping period, keep the same cutoff-specific feature rules, and account for repeated investors in any combined estimate.
+
+\section{Reproducibility}
+\label{sec:replay}
+
+The benchmark evaluator and an independent implementation both returned \textbf{0.5492708710366201} for the same 4,330 recommendations. A second generation run reproduced the CSV byte for byte. The 433 shortlists contained 37,105 candidate rows. The smallest shortlist held 68 of the 785 eligible assets. Nonfinite Qwen features, nonfinite predictions and invalid rankings halt generation. LightGBM handles missing values in other inputs, which occur in 33,246 of 37,105 candidate rows. There were zero invalid lists and zero fallbacks.
+
+Generating the batch took 34.05 seconds on an AMD Ryzen 7 3750H CPU with 702 cached vectors and three fitted models. Timing includes loading, filtering, candidate construction, scoring, CSV writing and validation. It excludes input hash verification, original embedding computation and evaluation. After feature preparation, the Qwen and lexical tree fits took 298.3 and 273.2 seconds respectively. We measured text refresh separately in Section~VIII.
+
+The \artifact{README.md}{DimSum repository} lists the software dependencies and the data preparation steps. We used the following commit for the corrected experiment.\par\noindent
+\href{\repo/tree/\experiment}{\texttt{\small\experiment}}\par
+After setup, run both commands from the repository root. The default output directory should be empty.\par
+{\footnotesize
+\begin{verbatim}
+python -B final_project/fkn_433/audit/predict.py
+python -B final_project/fkn_433/audit/verify.py
+\end{verbatim}
+}
+The second command verifies the two CSV hashes and reproduces all six reference scores and the paired comparisons. The release includes the \artifact{audit/training.json}{matched fits}, \artifact{audit/diagnostics.json}{paired diagnostics}, \artifact{audit/PROTOCOL.md}{correction protocol}, \artifact{results.json}{evaluator output} and \artifact{predictions.csv}{predictions} at the experiment commit.
+
+\subsection{Traceability of the additional experiments}
+The pinned commit contains the benchmark predictions, models and evaluation code. The supplement supplies scripts, data checks and aggregate results for the additional tests. Each analysis verifies historical frames or rebuilds inputs using the cutoff rule. Exploratory resampling uses seed 42. The original 304 rounds remain fixed apart from the separate 243-round sensitivity analysis.
+
+\subsection{Reproducing the additional diagnostics}
+
+For the shared-only refit, remove the final three Qwen columns and repeat each fit with the same seed. For list overlap, break ties by catalogue order and compare the two top tens as sets and as sequences. Recomputing both scores reproduced the archived means within $10^{-12}$. For expansion, the code checks the April, June and August shortlists and reproduces both original Qwen means.
+
+\subsection{Limits of inference}
+
+The August roster includes every June investor and 648 bought in both windows. The same models score both dates. We analyse dates separately and condition intervals on the fitted checkpoints. Resampling investors cannot capture variation across training periods or seeds. Repeated inspection limits confirmatory interpretations. Each exploratory family has its own adjustment. Neither a small mean difference nor high overlap establishes safety for an individual.
+
+\section{Conclusion}
+The matched refits show no clear mean accuracy gain from replacing TF-IDF with frozen Qwen in this hybrid. The small mean conceals larger changes for individual buyers. Gains in standalone similarity did not transfer fully even with five downstream months. We would retain the lexical reference pending a prospective test against a predefined cost threshold. The September gain over Latest Buy measures the whole system.
+
+\section*{Author Contributions and AI Disclosure}
+Anastasiia Shavrina developed the ranker and the asset encoder experiments, including adaptation, calibration and paired evaluation. Anna Shreyber contributed questionnaire filtering, UMAP analysis of investor histories, cold-user ranking, subgroup tests and \href{\repo/blob/\experiment/cohorts/README.md}{\underline{independent replication}}. Both authors are members of Team DimSum. Claude and Codex assisted with programming, verification, writing and typesetting. Codex ran the benchmark checks, sensitivity analyses and replay. Automated feedback on an earlier ten-page draft prompted the additional budget, rank-boundary, sentence-encoder and longer-refit checks. All four are retrospective.
+
+\section*{Appendix. Earlier representation checks}
+Historical checks used different snapshots, iALS settings and a 357-round budget.
+
+Earlier June experiments on common shortlists compared user neighbours (0.0804), iALS (0.0785), PageRank (0.0752) and co-purchase rules (0.0544). In separate historical refits we tested BM25, mean pooling and \href{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}{\texttt{all-MiniLM-L6-v2}} from Sentence Transformers (22,713,216 parameters). The earlier \artifact{matched_text.json}{five-way comparison} used 10,000 paired resamples per contrast. Bonferroni correction covered four alternatives to cached Qwen in each of two windows (eight contrasts). MiniLM minus cached Qwen was $+0.000009$ in June and $+0.000277$ in August. A separate two-contrast Bonferroni family compared mean and last-token pooling using freshly computed vectors. Mean minus last was $+0.000086$ and $+0.000060$. Each of these four reported intervals includes zero after adjustment. Recomputing Qwen reversed the sign of the small August difference against TF-IDF. 
+
+A financial sentence model, larger checkpoint or cross-encoder could behave differently. The rewrite comparison in Table~\ref{tab:official} changes the pipeline and model together on the same task, so it cannot isolate model size.
+
+\begin{thebibliography}{18}
+\bibitem{far}
+J. Sanz-Cruzado, N. Droukas, and R. McCreadie,
+\href{https://arxiv.org/abs/2407.08692}{\textquotedblleft FAR-Trans: An investment dataset for financial asset recommendation,\textquotedblright}
+in \emph{Proc. IJCAI Workshop on Recommender Systems in Finance}, 2024.
+\bibitem{llmrec}
+H. Lyu \emph{et al.},
+\href{https://aclanthology.org/2024.findings-naacl.39/}{\textquotedblleft LLM-Rec: Personalized recommendation via prompting large language models,\textquotedblright}
+in \emph{Findings of ACL: NAACL}, 2024, pp. 583--612.
+\bibitem{harte}
+J. Harte, W. Zorgdrager, P. Louridas, A. Katsifodimos, D. Jannach, and M. Fragkoulis,
+\href{https://arxiv.org/abs/2309.09261}{\textquotedblleft Leveraging large language models for sequential recommendation,\textquotedblright}
+in \emph{Proc. ACM Conf. Recommender Systems}, 2023.
+\bibitem{easyrec}
+X. Ren and C. Huang,
+\href{https://aclanthology.org/2025.emnlp-main.894/}{\textquotedblleft EasyRec: Simple yet effective language models for recommendation,\textquotedblright}
+in \emph{Proc. EMNLP}, 2025, pp. 17717--17732.
+\bibitem{flarko}
+F. Spadea and O. Seneviratne,
+\href{https://arxiv.org/abs/2510.15993}{\textquotedblleft Aligning language models with investor and market behavior for financial recommendations,\textquotedblright}
+\emph{arXiv:2510.15993}, 2025.
+\bibitem{flare}
+L. Hebert \emph{et al.},
+\href{https://arxiv.org/abs/2409.11699}{\textquotedblleft FLARE: Fusing language models and collaborative architectures for recommender enhancement,\textquotedblright}
+\emph{arXiv:2409.11699}, 2024, revised 2025.
+\bibitem{llm2rec}
+Y. He, X. Liu, A. Zhang, Y. Ma, and T.-S. Chua,
+\href{https://arxiv.org/abs/2506.21579}{\textquotedblleft LLM2Rec: Large language models are powerful embedding models for sequential recommendation,\textquotedblright}
+\emph{arXiv:2506.21579}, 2025.
+
+\bibitem{dong}
+Z. Dong, F. Qin, M. Shah, and Y. Wang,
+\href{https://arxiv.org/abs/2606.29947}{\textquotedblleft Diagnosing and mitigating retrieval bottlenecks in LLM-based cold-start recommendation,\textquotedblright}
+\emph{arXiv:2606.29947}, 2026.
+
+\bibitem{encoderec} G. Hadad et al., ``EncodeRec: An embedding backbone for recommendation systems,'' \href{https://arxiv.org/abs/2601.10837}{\emph{arXiv:2601.10837}}, 2026.
+\bibitem{whitenrec} L. Zhang, X. Zhou, Z. Zeng and Z. Shen, ``Are ID embeddings necessary? Whitening pre-trained text embeddings for effective sequential recommendation,'' \href{https://arxiv.org/abs/2402.10602}{\emph{arXiv:2402.10602}}, 2024.
+
+\bibitem{ease}
+H. Steck,
+\href{https://arxiv.org/abs/1905.03375}{\textquotedblleft Embarrassingly shallow autoencoders for sparse data,\textquotedblright}
+in \emph{Proc. World Wide Web Conf.}, 2019.
+\bibitem{ialspaper}
+Y. Hu, Y. Koren, and C. Volinsky, \href{https://doi.org/10.1109/ICDM.2008.22}{\textquotedblleft Collaborative filtering for implicit feedback datasets,\textquotedblright} in \emph{Proc. IEEE Int. Conf. Data Mining}, 2008, pp. 263--272.
+
+\bibitem{prompteol}
+T. Jiang, S. Huang, Z. Luan, D. Wang, and F. Zhuang,
+\href{https://aclanthology.org/2024.findings-emnlp.181/}{\textquotedblleft Scaling sentence embeddings with large language models,\textquotedblright}
+in \emph{Findings of ACL: EMNLP}, 2024, pp. 3182--3196.
+\bibitem{rank}
+C. J. C. Burges,
+\href{https://www.microsoft.com/en-us/research/publication/from-ranknet-to-lambdarank-to-lambdamart-an-overview/}{\textquotedblleft From RankNet to LambdaRank to LambdaMART: An overview,\textquotedblright}
+Microsoft Research, Tech. Rep. MSR-TR-2010-82, 2010.
+\bibitem{ndcg}
+K. J\"arvelin and J. Kek\"al\"ainen, \href{https://doi.org/10.1145/582415.582418}{\textquotedblleft Cumulated gain-based evaluation of IR techniques,\textquotedblright} \emph{ACM Trans. Inf. Syst.}, vol. 20, no. 4, pp. 422--446, 2002.
+
+\bibitem{lora}
+E. J. Hu \emph{et al.},
+\href{https://arxiv.org/abs/2106.09685}{\textquotedblleft LoRA: Low-rank adaptation of large language models,\textquotedblright}
+in \emph{Proc. Int. Conf. Learning Representations}, 2022.
+\bibitem{shap}
+S. M. Lundberg and S.-I. Lee,
+\href{https://arxiv.org/abs/1705.07874}{\textquotedblleft A unified approach to interpreting model predictions,\textquotedblright}
+in \emph{Advances in Neural Information Processing Systems}, 2017.
+\bibitem{treeshap}
+S. M. Lundberg \emph{et al.}, \href{https://doi.org/10.1038/s42256-019-0138-9}{\textquotedblleft From local explanations to global understanding with explainable AI for trees,\textquotedblright} \emph{Nature Machine Intelligence}, vol. 2, pp. 56--67, 2020.
+
+\end{thebibliography}
+\end{document}

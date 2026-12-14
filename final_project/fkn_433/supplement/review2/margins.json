@@ -1,0 +1,216 @@
+{
+  "2021-06-01": {
+    "n": 9965,
+    "matched_probes": 1697,
+    "scored_rows": 198085,
+    "policies": {
+      "base": {
+        "headroom": 0.163304699828263,
+        "missing": 925,
+        "source_missing": 0,
+        "found": 1210,
+        "entrants": 0,
+        "targets": 925,
+        "rank_min_median_max": [
+          11.0,
+          27.0,
+          123.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          0.007953952435602929,
+          2.241892657697865,
+          4.115384164652298,
+          6.346017150529139,
+          14.014356356342446
+        ]
+      },
+      "pop90": {
+        "headroom": 0.16448064335221818,
+        "missing": 55,
+        "source_missing": 0,
+        "found": 1265,
+        "entrants": 0,
+        "targets": 55,
+        "rank_min_median_max": [
+          30.0,
+          59.0,
+          80.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          4.284872769710071,
+          6.0568856946829275,
+          7.131457846799345,
+          8.452487866759911,
+          11.147380851268704
+        ]
+      },
+      "fusion": {
+        "headroom": 0.16546776131400523,
+        "missing": 87,
+        "source_missing": 0,
+        "found": 1297,
+        "entrants": 0,
+        "targets": 87,
+        "rank_min_median_max": [
+          38.0,
+          64.0,
+          97.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          4.089977444435495,
+          6.269528991933325,
+          7.761749725400394,
+          8.923374989825938,
+          10.62556849444146
+        ]
+      },
+      "tfidf": {
+        "headroom": 0.16545477182822743,
+        "missing": 91,
+        "source_missing": 0,
+        "found": 1301,
+        "entrants": 0,
+        "targets": 91,
+        "rank_min_median_max": [
+          38.0,
+          67.0,
+          97.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          4.089977444435495,
+          6.536784781507656,
+          7.9310530982096985,
+          8.992071192669002,
+          11.457795850003837
+        ]
+      },
+      "qwen": {
+        "headroom": 0.16523973504743802,
+        "missing": 85,
+        "source_missing": 0,
+        "found": 1295,
+        "entrants": 0,
+        "targets": 85,
+        "rank_min_median_max": [
+          38.0,
+          64.0,
+          97.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          4.089977444435495,
+          6.2487379808220895,
+          7.761749725400394,
+          8.767626102781037,
+          11.147380851268704
+        ]
+      }
+    }
+  },
+  "2021-08-01": {
+    "n": 11217,
+    "matched_probes": 939,
+    "scored_rows": 107254,
+    "policies": {
+      "base": {
+        "headroom": 0.0793740315619715,
+        "missing": 487,
+        "source_missing": 0,
+        "found": 574,
+        "entrants": 0,
+        "targets": 487,
+        "rank_min_median_max": [
+          11.0,
+          34.0,
+          77.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          0.024914343756558877,
+          3.061655936740413,
+          4.884267354588296,
+          6.821823948633495,
+          12.742272806586218
+        ]
+      },
+      "pop90": {
+        "headroom": 0.08032617376995184,
+        "missing": 36,
+        "source_missing": 0,
+        "found": 610,
+        "entrants": 0,
+        "targets": 36,
+        "rank_min_median_max": [
+          36.0,
+          72.0,
+          91.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          5.734069026915215,
+          7.279589523682164,
+          7.972590746601244,
+          8.997351974681928,
+          14.317816043542521
+        ]
+      },
+      "fusion": {
+        "headroom": 0.08049908514415173,
+        "missing": 45,
+        "source_missing": 0,
+        "found": 619,
+        "entrants": 0,
+        "targets": 45,
+        "rank_min_median_max": [
+          36.0,
+          66.0,
+          99.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          3.2288197376876338,
+          6.712107916276351,
+          7.487418999586013,
+          8.383340320462137,
+          11.069267011677278
+        ]
+      },
+      "tfidf": {
+        "headroom": 0.08058919882703264,
+        "missing": 42,
+        "source_missing": 0,
+        "found": 616,
+        "entrants": 0,
+        "targets": 42,
+        "rank_min_median_max": [
+          36.0,
+          62.5,
+          89.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          3.2288197376876338,
+          6.621010200207881,
+          7.4687059405871,
+          8.003790894010788,
+          11.271546268162853
+        ]
+      },
+      "qwen": {
+        "headroom": 0.08025232627441263,
+        "missing": 41,
+        "source_missing": 0,
+        "found": 615,
+        "entrants": 0,
+        "targets": 41,
+        "rank_min_median_max": [
+          36.0,
+          67.0,
+          89.0
+        ],
+        "score_gap_min_q25_median_q75_max": [
+          3.2288197376876338,
+          6.654216014286751,
+          7.600431101077557,
+          8.468404147754626,
+          11.069267011677278
+        ]
+      }
+    }
+  }
+}

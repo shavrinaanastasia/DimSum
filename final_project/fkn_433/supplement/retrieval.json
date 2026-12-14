@@ -1,0 +1,193 @@
+{
+  "training": {
+    "date": "2021-04-01",
+    "end": "2021-05-01",
+    "rows": 1139440,
+    "buyers": 1709,
+    "positives": 167,
+    "coefficients": {
+      "fusion": [
+        -16.968025641028287,
+        2.58185754793788,
+        2.9168136660404174,
+        1.2883459355783768,
+        3.4971529795377125,
+        2.823773756628502
+      ],
+      "tfidf": [
+        -17.219989057274972,
+        2.414562866578018,
+        2.4374829069254966,
+        1.2665218072948041,
+        3.327178649246866,
+        2.774072309293834,
+        1.3525753494495332
+      ],
+      "qwen": [
+        -17.23988823574782,
+        2.427407940457253,
+        2.75170294473581,
+        1.2368634411814965,
+        3.3769768206998902,
+        2.9165929352826567,
+        0.8549075093176577
+      ]
+    }
+  },
+  "windows": {
+    "2021-06-01": {
+      "n": 9965,
+      "targets": 1521,
+      "methods": {
+        "base": {
+          "found": 1210,
+          "ndcg": 0.09121965556599483,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        },
+        "pop90": {
+          "found": 1265,
+          "ndcg": 0.09121965556599483,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        },
+        "fusion": {
+          "found": 1297,
+          "ndcg": 0.09121965556599483,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        },
+        "tfidf": {
+          "found": 1301,
+          "ndcg": 0.09121965556599483,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        },
+        "qwen": {
+          "found": 1295,
+          "ndcg": 0.09121965556599483,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        }
+      },
+      "contrasts": {
+        "fusion-pop90": {
+          "recall": 0.0210387902695595,
+          "recall_ci": [
+            0.005770820854446261,
+            0.036327889746584185
+          ],
+          "ndcg": 0.0,
+          "ndcg_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "qwen-tfidf": {
+          "recall": -0.0039447731755424065,
+          "recall_ci": [
+            -0.014378669903800174,
+            0.00655111113638331
+          ],
+          "ndcg": 0.0,
+          "ndcg_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "2021-08-01": {
+      "n": 11217,
+      "targets": 748,
+      "methods": {
+        "base": {
+          "found": 574,
+          "ndcg": 0.04082281993167782,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        },
+        "pop90": {
+          "found": 610,
+          "ndcg": 0.04082281993167782,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        },
+        "fusion": {
+          "found": 619,
+          "ndcg": 0.04082281993167782,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        },
+        "tfidf": {
+          "found": 616,
+          "ndcg": 0.04082281993167782,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        },
+        "qwen": {
+          "found": 615,
+          "ndcg": 0.04082281993167782,
+          "delta": 0.0,
+          "changed_lists": 0,
+          "entrants": 0,
+          "added_hits": 0,
+          "changed_scores": 0
+        }
+      },
+      "contrasts": {
+        "fusion-pop90": {
+          "recall": 0.012032085561497326,
+          "recall_ci": [
+            -0.014934882529314455,
+            0.03896015364484398
+          ],
+          "ndcg": 0.0,
+          "ndcg_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "qwen-tfidf": {
+          "recall": -0.001336898395721925,
+          "recall_ci": [
+            -0.018543996986329844,
+            0.015299026425591099
+          ],
+          "ndcg": 0.0,
+          "ndcg_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

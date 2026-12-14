@@ -8,6 +8,8 @@ Team project for the LLM4Rec course (HSE University, 2026), built on the public 
 
 The team measured the effect of replacing character TF-IDF with frozen Qwen on identical ordered shortlists. Mean changes were -0.000152 in June and -0.00000030 in August. Both paired intervals include zero. Our [follow-up](final_project/fkn_433/audit/diagnostics.json) tests whether the effect of adapting the encoder changes when a fixed downstream ranker consumes its scores. We also tested a monotone calibration of two absolute similarity features.
 
+The [14 December revision](final_project/fkn_433/STANFORD_RESPONSE.md) includes a [response to the latest five questions](final_project/fkn_433/supplement/response/README.md) and [the earlier follow-up checks](final_project/fkn_433/supplement/review2/README.md). It adds [a 62-feature refit, a top-ten overlap analysis and a learned retrieval test](final_project/fkn_433/supplement/README.md). [IEEE source](final_project/fkn_433/paper/) and [defence addendum](final_project/fkn_433/defence/Defence_update.md) accompany the paper.
+
 We rebuilt the historical inputs and replaced the inherited iALS and stopping choices under a [documented correction rule](final_project/fkn_433/audit/PROTOCOL.md). Earlier official scores were already known. The November roster, the original 433 experiment and the individual homework experiments below are historical. [Anna’s cohort and replication evidence](cohorts/README.md) describes her separate experiments.
 
 ## Team and original investor-compression questions

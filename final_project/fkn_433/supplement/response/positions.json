@@ -1,0 +1,75 @@
+{
+  "windows": {
+    "2021-06-01": {
+      "swap": {
+        "retrieved": 1210,
+        "improved_cosine": 719,
+        "initially_outside": 345,
+        "closer": 156,
+        "entered": 14,
+        "exited": 23,
+        "near": 152,
+        "near_entered": 14,
+        "near_closer": 53
+      },
+      "mapped": {
+        "retrieved": 1210,
+        "improved_cosine": 719,
+        "initially_outside": 345,
+        "closer": 139,
+        "entered": 15,
+        "exited": 10,
+        "near": 152,
+        "near_entered": 15,
+        "near_closer": 55
+      },
+      "refit": {
+        "retrieved": 1210,
+        "improved_cosine": 719,
+        "initially_outside": 347,
+        "closer": 191,
+        "entered": 26,
+        "exited": 30,
+        "near": 164,
+        "near_entered": 26,
+        "near_closer": 89
+      }
+    },
+    "2021-08-01": {
+      "swap": {
+        "retrieved": 574,
+        "improved_cosine": 316,
+        "initially_outside": 176,
+        "closer": 90,
+        "entered": 10,
+        "exited": 5,
+        "near": 68,
+        "near_entered": 10,
+        "near_closer": 29
+      },
+      "mapped": {
+        "retrieved": 574,
+        "improved_cosine": 316,
+        "initially_outside": 176,
+        "closer": 78,
+        "entered": 9,
+        "exited": 4,
+        "near": 68,
+        "near_entered": 8,
+        "near_closer": 28
+      },
+      "refit": {
+        "retrieved": 574,
+        "improved_cosine": 316,
+        "initially_outside": 177,
+        "closer": 105,
+        "entered": 13,
+        "exited": 11,
+        "near": 75,
+        "near_entered": 13,
+        "near_closer": 42
+      }
+    }
+  },
+  "seed": 42
+}
