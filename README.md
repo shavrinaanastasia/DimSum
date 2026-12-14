@@ -4,13 +4,21 @@ Team project for the LLM4Rec course (HSE University, 2026), built on the public 
 
 ## FKN final project
 
-**Official 433-investor result, corrected release.** DimSum scored **0.5492708710366201** in mean nDCG@10. Latest Buy scored **0.5017324973355878**. Use the [paper](final_project/fkn_433/DimSum_FKN_final_433.pdf), [run commands and submission files](final_project/fkn_433/README.md) and [defence slides and notes](final_project/fkn_433/defence/).
+**[Encoder Substitution and Adaptation in Hybrid Financial Recommendation](final_project/fkn_433/DimSum_FKN_final_433.pdf)**
 
-The team measured the effect of replacing character TF-IDF with frozen Qwen on identical ordered shortlists. Mean changes were -0.000152 in June and -0.00000030 in August. Both paired intervals include zero. Our [follow-up](final_project/fkn_433/audit/diagnostics.json) tests whether the effect of adapting the encoder changes when a fixed downstream ranker consumes its scores. We also tested a monotone calibration of two absolute similarity features.
+Anastasiia Shavrina and Anna Shreyber · 12 pages · 14 December 2026
 
-The [14 December revision](final_project/fkn_433/STANFORD_RESPONSE.md) includes a [response to the latest five questions](final_project/fkn_433/supplement/response/README.md) and [the earlier follow-up checks](final_project/fkn_433/supplement/review2/README.md). It adds [a 62-feature refit, a top-ten overlap analysis and a learned retrieval test](final_project/fkn_433/supplement/README.md). [IEEE source](final_project/fkn_433/paper/) and [defence addendum](final_project/fkn_433/defence/Defence_update.md) accompany the paper.
+**AI review.** Pages 1 and 12 of the PDF submitted to HSE Smart LMS link to the PaperReview.ai assessment of this 12-page manuscript. The public PDF omits the private review link. See the [revision history](final_project/fkn_433/STANFORD_RESPONSE.md#twelve-page-cohort-revision) for the differences between drafts.
 
-We rebuilt the historical inputs and replaced the inherited iALS and stopping choices under a [documented correction rule](final_project/fkn_433/audit/PROTOCOL.md). Earlier official scores were already known. The November roster, the original 433 experiment and the individual homework experiments below are historical. [Anna’s cohort and replication evidence](cohorts/README.md) describes her separate experiments.
+**Official benchmark.** On the 433 selected investors, DimSum scored **0.5492708710366201** in mean nDCG@10. Latest Buy scored **0.5017324973355878**. This comparison measures the complete system. The [project README](final_project/fkn_433/README.md) links to the predictions, evaluator output and exact replay commands.
+
+**Encoder comparison.** We replaced character TF-IDF with frozen Qwen on identical ordered shortlists and refit both rankers. The mean change in nDCG@10 was −0.000152 in June and approximately −0.00000030 in August. Both paired 95% intervals include zero. We also tested [fine-tuning, calibration and refitting](final_project/fkn_433/supplement/review2/README.md).
+
+**Investor cohorts.** Section VI-D on page 9 reports [Anna Shreyber’s analysis](cohorts/README.md) of prior purchases, sector diversity, cold-start ranking and investor-vector compression. These historical studies are separate from the official 433-investor run.
+
+[Additional experiments](final_project/fkn_433/supplement/README.md) · [Follow-up to the 10-page draft](final_project/fkn_433/supplement/response/README.md) · [IEEE source](final_project/fkn_433/paper/main.tex) · [Archived defence materials](final_project/fkn_433/defence/)
+
+We rebuilt the historical inputs and revised the iALS settings and stopping rule under a [documented correction protocol](final_project/fkn_433/audit/PROTOCOL.md). We had already seen earlier official scores. The November roster, original 433-investor experiment and individual homework results below are historical.
 
 ## Team and original investor-compression questions
 

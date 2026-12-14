@@ -1,8 +1,14 @@
 # Encoder Substitution and Adaptation in Hybrid Financial Recommendation
 
-**Official nDCG@10 = 0.5492708710366201.** The instructor's `FAR_Trans_GSB_FKN_Final_433_v2.zip` defines 433 investors, 785 eligible assets, the cutoff of 1 September 2021 and a 60-day window ending before 31 October 2021. Every investor has at least three eligible targets. The same investor may buy assets held previously. The all-user and nonempty means coincide.
+**[Final paper](DimSum_FKN_final_433.pdf) · 12 pages · 14 December 2026**
 
-[Team paper](DimSum_FKN_final_433.pdf) · [Predictions](predictions.csv) · [Run record](run.json) · [Evaluator and paired results](results.json) · [Defence and speaker notes](defence/) · [Responses and version history](STANFORD_RESPONSE.md) · [IEEE source](paper/) · [New experiments](supplement/README.md)
+Anastasiia Shavrina and Anna Shreyber, Team DimSum
+
+**Where to find the AI review.** The PDF submitted to HSE Smart LMS links to the PaperReview.ai assessment on pages 1 and 12. That review covers the 12-page manuscript, including the cohort analysis in Section VI-D. We left the target venue blank. The public PDF omits the private review link.
+
+[Predictions](predictions.csv) · [Run record](run.json) · [Evaluator and paired results](results.json) · [Replay instructions](#generate-and-verify-the-one-submission) · [Revision history](STANFORD_RESPONSE.md) · [IEEE source](paper/main.tex) · [Supplement](supplement/README.md) · [Archived defence materials](defence/)
+
+**Official nDCG@10 = 0.5492708710366201.** The instructor's `FAR_Trans_GSB_FKN_Final_433_v2.zip` defines 433 investors, 785 eligible assets, the cutoff of 1 September 2021 and a 60-day window ending before 31 October 2021. Every investor has at least three eligible targets. The same investor may buy assets held previously. The all-user and nonempty means coincide.
 
 ## How sensitive is a hybrid purchase-history ranker to the way it represents asset text?
 
@@ -10,11 +16,21 @@ In [separately refitted LambdaRank models](audit/training.json), the mean differ
 
 The exploratory [first-purchase experiments](audit/diagnostics.json) compare standalone and hybrid rankings of exactly the same unseen assets. They test what a fixed tree ensemble can use from an adapted encoder. [The calibration diagnostic](audit/calibration.py) also replays the earlier study and maps adapted absolute similarity values to their frozen distributions using historical investor–asset pairs without evaluation-period labels.
 
-## Revision of 14 December
+## What changed in the final paper?
 
-The [ten-page manuscript reviewed on 14 December](paper/reviewed.pdf) precedes the [additional experiments](supplement/response/README.md). These include the date-specific validation, a compact sentence encoder on the corrected rows, top-ten crossings and a five-month chronological refit. The final paper includes these later results.
+The [12-page revision](STANFORD_RESPONSE.md#twelve-page-cohort-revision) expands Section VI-D on page 9. Anna Shreyber analysed investors by purchase history and sector diversity, compared a cold-start ranker with popularity and two hybrid variants, and tested PCA and UMAP on investor embeddings in a separate nearest-neighbour model. These historical analyses left the primary comparison and official predictions unchanged.
 
-The final report uses the same primary comparison and the corrected benchmark entry. The [revision record](STANFORD_RESPONSE.md) compares it with the specific 10 December manuscript that received the workshop recommendation. Only the LMS article includes the private review link.
+For example, 7.5% of investors with purchases in one recorded sector bought again, compared with 51.4% of those with purchases in four or more sectors. Across all investors, the earlier hybrid’s mean nDCG@10 rose from 0.0480 to 0.2337 between those groups. Among buyers alone it fell from 0.6418 to 0.4551. The higher purchase rate explains the reversal because investors with no eligible purchases score zero.
+
+See [Anna’s cohort code and results](../../cohorts/README.md) and the [verification script](supplement/cohort_check.py). To reproduce the cohort tables from the archived scores, run the following command at the repository root.
+
+```bash
+python -B final_project/fkn_433/supplement/cohort_check.py .
+```
+
+### Earlier reviews and follow-up experiments
+
+The [10-page draft](paper/reviewed.pdf) received five questions. The [follow-up experiments](supplement/response/README.md) covered date-specific validation, a compact sentence encoder, top-ten crossings and a five-month chronological refit. The final paper includes those results. The workshop recommendation recorded in the [review history](STANFORD_RESPONSE.md) applied to the 10 December draft.
 
 | Additional analysis | Evidence |
 |---|---|
@@ -26,7 +42,7 @@ The final report uses the same primary comparison and the corrected benchmark en
 | Recovered targets and rank-ten deficits | [Table IX](supplement/review2/margins.json) |
 | Frequent June buyers and a timed refresh | [Five checks and reproduction commands](supplement/review2/README.md) |
 
-The five-signal retrieval policy recovered 87 additional June targets and 45 August targets. None reached a buyer's top ten under the existing trees. The [defence addendum](defence/Defence_update.md) explains how to discuss these results alongside the existing slides. The IEEE source in paper/ replaces the historical make_paper.py layout.
+The five-signal retrieval policy recovered 87 additional June targets and 45 August targets. None reached a buyer's top ten under the existing trees. The [defence addendum](defence/Defence_update.md) accompanies an earlier slide deck. The IEEE source in paper/ replaces the historical make_paper.py layout.
 
 The [experiment commit](https://github.com/shavrinaanastasia/DimSum/tree/003f86c0d687ef5a7b0a7c7a37f8d6092f7ca9b5/final_project/fkn_433) pins the benchmark code and predictions. The new development analyses ship with this revision. To check the aggregate files without raw data, run the following commands from the repository root.
 
