@@ -4,7 +4,9 @@
 
 Anastasiia Shavrina and Anna Shreyber, Team DimSum
 
-**Where to find the AI review.** The PDF submitted to HSE Smart LMS links to the PaperReview.ai assessment on pages 1 and 12. That review covers the 12-page manuscript, including the cohort analysis in Section VI-D. We left the target venue blank. The public PDF omits the private review link.
+**[Read the full PaperReview.ai assessment](PAPERREVIEW.md)** · [Six questions for the authors](PAPERREVIEW.md#questions-for-authors) · [Overall assessment](PAPERREVIEW.md#overall-assessment)
+
+The review covers the 12-page paper, including Anna Shreyber’s cohort analysis in Section VI-D. We submitted it on 14 December 2026 with no target venue selected. The public transcript contains the review text. The HSE Smart LMS report links to the original on pages 1 and 12.
 
 [Predictions](predictions.csv) · [Run record](run.json) · [Evaluator and paired results](results.json) · [Replay instructions](#generate-and-verify-the-one-submission) · [Revision history](STANFORD_RESPONSE.md) · [IEEE source](paper/main.tex) · [Supplement](supplement/README.md) · [Archived defence materials](defence/)
 

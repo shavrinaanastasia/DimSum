@@ -8,7 +8,9 @@ Team project for the LLM4Rec course (HSE University, 2026), built on the public 
 
 Anastasiia Shavrina and Anna Shreyber · 12 pages · 14 December 2026
 
-**AI review.** Pages 1 and 12 of the PDF submitted to HSE Smart LMS link to the PaperReview.ai assessment of this 12-page manuscript. The public PDF omits the private review link. See the [revision history](final_project/fkn_433/STANFORD_RESPONSE.md#twelve-page-cohort-revision) for the differences between drafts.
+**[Read the full PaperReview.ai assessment of the 12-page paper](final_project/fkn_433/PAPERREVIEW.md)** · [Revision history](final_project/fkn_433/STANFORD_RESPONSE.md#twelve-page-cohort-revision)
+
+The public transcript includes all six questions and the overall assessment. Pages 1 and 12 of the PDF submitted to HSE Smart LMS link to the original review.
 
 **Official benchmark.** On the 433 selected investors, DimSum scored **0.5492708710366201** in mean nDCG@10. Latest Buy scored **0.5017324973355878**. This comparison measures the complete system. The [project README](final_project/fkn_433/README.md) links to the predictions, evaluator output and exact replay commands.
 
